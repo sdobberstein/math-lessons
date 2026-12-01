@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tens and ones</title>
+  <link rel="stylesheet" href="../../shared/style.css">
+</head>
+<body>
+  <main>
+    <nav class="top"><a href="../../index.html">← All lessons</a></nav>
+    <h1>Tens &amp; ones</h1>
+    <p>The numbers 25 and 52 use the same two digits. Why is one so much bigger?</p>
+
+    <section class="card">
+      <h2>1. Build a number</h2>
+      <p>A stick holds 10 little squares. A big square holds 10 sticks.</p>
+      <div class="blocks" id="build-blocks"></div>
+      <div class="controls" id="build-controls"></div>
+      <p class="big" id="build-equation" aria-live="polite"></p>
+      <p><strong>Try this:</strong> make 305. What is the 0 telling you?</p>
+    </section>
+
+    <section class="card">
+      <h2>2. Which is bigger?</h2>
+      <p>Guess first, then look at the blocks.</p>
+      <div class="controls" id="compare-choices"></div>
+      <div id="compare-blocks"></div>
+      <p class="feedback" id="compare-feedback" aria-live="polite"></p>
+      <div class="controls"><button type="button" id="compare-next">Try another pair</button></div>
+    </section>
+
+    <section class="card">
+      <h2>3. Trade ten</h2>
+      <p>Add little squares. When you have 10 or more, trade 10 of them for a stick. Does the number change?</p>
+      <div class="blocks" id="trade-blocks"></div>
+      <div class="controls" id="trade-controls"></div>
+      <div class="controls">
+        <button type="button" id="trade">Trade 10 ones for 1 ten</button>
+        <button type="button" id="untrade">Break 1 ten into ones</button>
+      </div>
+      <p class="big" id="trade-equation" aria-live="polite"></p>
+    </section>
+
+    <section class="card">
+      <h2>4. Challenge: many ways to make it</h2>
+      <p>Pick a number. Build it with sticks and little squares in as many different ways as you can.</p>
+      <div class="controls" id="targets"></div>
+      <div class="blocks" id="ways-blocks"></div>
+      <div class="controls" id="ways-controls"></div>
+      <p class="big" id="ways-equation"></p>
+      <div class="controls"><button type="button" id="ways-check">Check my blocks</button></div>
+      <p class="feedback" id="ways-feedback" aria-live="polite"></p>
+      <p><strong>Wonder:</strong> how many ways would 90 have?</p>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>Go deeper (older kids and grown-ups)</summary>
+        <p><strong>Place value:</strong> <em>345 = 3 × 100 + 4 × 10 + 5 × 1</em>. Each place is worth ten times the place to its right.</p>
+        <p><strong>Regrouping:</strong> "carrying" in addition and "borrowing" in subtraction are both the trade you just made.</p>
+        <p><strong>Other bases:</strong> computers trade in twos instead of tens. In base two, 101 means one 4, no 2s and one 1, which is five.</p>
+      </details>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>Tips for the helper</summary>
+        <p>Bundle straws or craft sticks in tens with rubber bands. Ask your learner to show a number, then to show the same number another way.</p>
+      </details>
+    </section>
+
+    <nav class="card" id="lesson-nav" aria-label="Connected lessons"></nav>
+  </main>
+
+  <script src="../../shared/lessons.js"></script>
+  <script src="../../shared/ui.js"></script>
+  <script>
+    lessonNav("place-value");
+
+    function drawBlocks(host, hundreds, tens, ones) {
+      const block = (kind, across, count) => {
+        const el = document.createElement("span");
+        el.className = `block ${kind}`;
+        el.style.setProperty("--across", across);
+        for (let i = 0; i < count; i++) el.appendChild(document.createElement("b"));
+        return el;
+      };
+      host.setAttribute("role", "img");
+      host.setAttribute("aria-label", `${hundreds} hundreds, ${tens} tens, ${ones} ones`);
+      host.replaceChildren(
+        ...Array.from({ length: hundreds }, () => block("hundred", 10, 100)),
+        ...Array.from({ length: tens }, () => block("ten", 1, 10)),
+        ...Array.from({ length: ones }, () => block("one", 1, 1))
+      );
+    }
+
+    // Steppers for several place values. Returns the current counts.
+    function placeControls(host, places, onChange) {
+      const counts = places.map((place) => place.start);
+      const steppers = places.map((place, i) => createStepper(host, (step) => { counts[i] += step; show(); }));
+      function show() {
+        places.forEach((place, i) => steppers[i].show(plural(counts[i], place.word), counts[i], 0, place.max));
+        onChange(...counts);
+      }
+      show();
+      return { counts, show };
+    }
+
+    // 1. Build a number
+    placeControls($("build-controls"), [
+      { word: "hundred", start: 1, max: 9 },
+      { word: "ten", start: 4, max: 9 },
+      { word: "one", start: 3, max: 9 }
+    ], (h, t, o) => {
+      drawBlocks($("build-blocks"), h, t, o);
+      $("build-equation").textContent = `${h * 100} + ${t * 10} + ${o} = ${h * 100 + t * 10 + o}`;
+    });
+
+    // 2. Which is bigger?
+    const pairs = [[25, 52], [109, 91], [199, 201], [140, 104], [78, 80]];
+    let pairIndex = 0;
+    function showPair() {
+      const pair = pairs[pairIndex];
+      const bigger = Math.max(...pair);
+      $("compare-blocks").replaceChildren();
+      say("compare-feedback", "");
+      createChoices($("compare-choices"), pair, (guess) => {
+        $("compare-blocks").replaceChildren(...pair.map((n) => {
+          const wrap = document.createElement("div");
+          const blocks = document.createElement("div");
+          blocks.className = "blocks";
+          drawBlocks(blocks, Math.floor(n / 100), Math.floor(n / 10) % 10, n % 10);
+          const label = document.createElement("p");
+          label.className = "big";
+          label.textContent = n;
+          wrap.append(label, blocks);
+          return wrap;
+        }));
+        say("compare-feedback", guess === bigger ? `Yes! ${bigger} is bigger.` : `Compare the biggest blocks first. ${bigger} is bigger.`, guess === bigger);
+      });
+    }
+    $("compare-next").addEventListener("click", () => { pairIndex = (pairIndex + 1) % pairs.length; showPair(); });
+    showPair();
+
+    // 3. Trade ten
+    const trade = placeControls($("trade-controls"), [
+      { word: "ten", start: 2, max: 9 },
+      { word: "one", start: 14, max: 19 }
+    ], (t, o) => {
+      drawBlocks($("trade-blocks"), 0, t, o);
+      $("trade-equation").textContent = `${plural(t, "ten")} and ${plural(o, "one")} = ${t * 10 + o}`;
+      $("trade").disabled = o < 10 || t >= 9;
+      $("untrade").disabled = t < 1 || o > 9;
+    });
+    function exchange(tens) {
+      trade.counts[0] += tens;
+      trade.counts[1] -= tens * 10;
+      trade.show();
+    }
+    $("trade").addEventListener("click", () => exchange(1));
+    $("untrade").addEventListener("click", () => exchange(-1));
+
+    // 4. Many ways
+    let target = 34;
+    const found = {}; // target -> set of ten counts found
+    const ways = placeControls($("ways-controls"), [
+      { word: "ten", start: 0, max: 9 },
+      { word: "one", start: 0, max: 60 }
+    ], (t, o) => {
+      drawBlocks($("ways-blocks"), 0, t, o);
+      $("ways-equation").textContent = `${t * 10} + ${o} = ${t * 10 + o}`;
+      say("ways-feedback", "");
+    });
+    function progress() {
+      const have = [...(found[target] || [])].sort((a, b) => b - a);
+      const total = Math.floor(target / 10) + 1;
+      const list = have.map((t) => `${plural(t, "ten")} + ${plural(target - t * 10, "one")}`).join("; ");
+      const head = have.length === total ? `You found all of them for ${target}!` : `Found ${have.length} of ${total} for ${target}.`;
+      return list ? `${head} ${list}` : head;
+    }
+    $("ways-check").addEventListener("click", () => {
+      const [t, o] = ways.counts;
+      const value = t * 10 + o;
+      if (value !== target) {
+        return say("ways-feedback", `That makes ${value}. You need ${value < target ? target - value + " more" : value - target + " fewer"}.`);
+      }
+      const set = (found[target] ||= new Set());
+      const repeat = set.has(t);
+      set.add(t);
+      say("ways-feedback", repeat ? `You already have that one. ${progress()}` : progress(), true);
+    });
+    createChoices($("targets"), [23, 34, 52], (n) => { target = n; say("ways-feedback", progress()); }, target);
+    say("ways-feedback", progress());
+  </script>
+</body>
+</html>

@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Adding fractions</title>
+  <link rel="stylesheet" href="../../shared/style.css">
+</head>
+<body>
+  <main>
+    <nav class="top"><a href="../../index.html">← All lessons</a></nav>
+    <h1>Adding fractions</h1>
+    <p>You eat half a pizza. Later you eat a quarter of the same pizza. How much did you eat altogether?</p>
+
+    <section class="card">
+      <h2>1. Matching pieces</h2>
+      <p>When the pieces are the same size, adding is just counting them.</p>
+      <div id="same-bar"></div>
+      <div class="controls" id="same-controls"></div>
+      <p class="big" id="same-equation" aria-live="polite"></p>
+      <p><strong>Try this:</strong> which number in the answer never changes while you add pieces? Why?</p>
+    </section>
+
+    <section class="card">
+      <h2>2. Guess the total</h2>
+      <p class="big" id="guess-question"></p>
+      <div id="guess-bars"></div>
+      <div class="controls" id="guess-choices"></div>
+      <p class="feedback" id="guess-feedback" aria-live="polite"></p>
+      <div class="controls"><button type="button" id="guess-next">Try another</button></div>
+    </section>
+
+    <section class="card">
+      <h2>3. Find a cut that fits both</h2>
+      <p>Pieces of different sizes are hard to count. Change the number of cuts until both amounts line up exactly.</p>
+      <div class="controls" id="fit-targets"></div>
+      <div id="fit-bars"></div>
+      <div class="controls" id="fit-controls"></div>
+      <p class="big" id="fit-equation" aria-live="polite"></p>
+      <p class="feedback" id="fit-feedback" aria-live="polite"></p>
+    </section>
+
+    <section class="card">
+      <h2>4. Challenge: fill one whole</h2>
+      <p>Tap pieces to fill the bar exactly. Use at least two different sizes. Can you find 4 different ways?</p>
+      <div class="bar pieces" id="fill-bar"></div>
+      <div class="controls" id="fill-pieces"></div>
+      <div class="controls">
+        <button type="button" id="fill-undo">Undo</button>
+        <button type="button" id="fill-clear">Clear</button>
+      </div>
+      <p class="feedback" id="fill-feedback" aria-live="polite"></p>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>Go deeper (older kids and grown-ups)</summary>
+        <p><strong>Common denominator:</strong> a cut that fits both fractions is a number that both bottom numbers divide exactly. The smallest one is the <em>least common multiple</em>.</p>
+        <p><strong>The method:</strong> rename each fraction with that bottom number, then add the tops. <span class="frac"><span>1</span><span>2</span></span> + <span class="frac"><span>1</span><span>3</span></span> = <span class="frac"><span>3</span><span>6</span></span> + <span class="frac"><span>2</span><span>6</span></span> = <span class="frac"><span>5</span><span>6</span></span>.</p>
+        <p><strong>Why not add the bottoms?</strong> That would give <span class="frac"><span>1</span><span>2</span></span> + <span class="frac"><span>1</span><span>2</span></span> = <span class="frac"><span>2</span><span>4</span></span>, which says two halves make only a half.</p>
+        <p><strong>Puzzle:</strong> keep adding a half, then a quarter, then an eighth, and so on. Do you ever pass one whole?</p>
+      </details>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>Tips for the helper</summary>
+        <p>Measuring cups work well. Pour a half cup and a quarter cup into one container, then measure it with only the quarter cup.</p>
+      </details>
+    </section>
+
+    <nav class="card" id="lesson-nav" aria-label="Connected lessons"></nav>
+  </main>
+
+  <script src="../../shared/lessons.js"></script>
+  <script src="../../shared/ui.js"></script>
+  <script src="../../shared/fractions.js"></script>
+  <script>
+    lessonNav("adding-fractions");
+
+    // 1. Matching pieces
+    let d = 8, a = 3, b = 2;
+    const dStepper = createStepper($("same-controls"), (step) => {
+      d += step;
+      a = Math.min(a, d);
+      b = Math.min(b, d - a);
+      showSame();
+    });
+    const aStepper = createStepper($("same-controls"), (step) => { a += step; showSame(); });
+    const bStepper = createStepper($("same-controls"), (step) => { b += step; showSame(); });
+    function showSame() {
+      dStepper.show(plural(d, "piece"), d, 2, 12);
+      aStepper.show(`${a} blue`, a, 0, d - b);
+      bStepper.show(`${b} orange`, b, 0, d - a);
+      $("same-bar").innerHTML = bar(a, d, b);
+      $("same-equation").innerHTML = `<span class="blue">${frac(a, d)}</span> + <span class="orange">${frac(b, d)}</span> = ${frac(a + b, d)}`;
+    }
+    showSame();
+
+    // 2. Guess the total. Each sum: two fractions, shared cut, tempting wrong answers.
+    const sums = [
+      { parts: [[1, 2], [1, 4]], cut: 4, wrong: [[2, 6], [2, 4]] },
+      { parts: [[1, 3], [1, 6]], cut: 6, wrong: [[2, 9], [2, 6]] },
+      { parts: [[1, 2], [1, 3]], cut: 6, wrong: [[2, 5], [2, 6]] },
+      { parts: [[1, 4], [3, 8]], cut: 8, wrong: [[4, 12], [4, 8]] }
+    ];
+    let sumIndex = 0;
+    function showSum() {
+      const { parts: [[p, q], [r, s]], cut, wrong } = sums[sumIndex];
+      const left = p * cut / q, right = r * cut / s;
+      const answer = [left + right, cut];
+      $("guess-question").innerHTML = `${frac(p, q)} + ${frac(r, s)}`;
+      $("guess-bars").innerHTML = bar(p, q) + bar(r, s);
+      say("guess-feedback", "");
+      // Rotate the options so the right answer moves around.
+      const options = [...wrong, answer];
+      options.push(...options.splice(0, sumIndex % 3));
+      createChoices($("guess-choices"), options.map(([n, m]) => ({ label: `${n}/${m}`, value: `${n}/${m}` })), (guess) => {
+        $("guess-bars").innerHTML = bar(p, q) + bar(r, s) + bar(left, cut, right);
+        const correct = guess === `${answer[0]}/${cut}`;
+        const story = `The pieces laid end to end make ${answer[0]}/${cut}.`;
+        say("guess-feedback", correct ? `Yes! ${story}` : `Look at the bottom bar. ${story}`, correct);
+      });
+    }
+    $("guess-next").addEventListener("click", () => { sumIndex = (sumIndex + 1) % sums.length; showSum(); });
+    showSum();
+
+    // 3. Find a cut that fits both
+    const fits = { "1/2 + 1/3": [[1, 2], [1, 3]], "1/4 + 1/6": [[1, 4], [1, 6]], "2/3 + 1/4": [[2, 3], [1, 4]] };
+    let fit = "1/2 + 1/3", cut = 2;
+    const cutStepper = createStepper($("fit-controls"), (step) => { cut += step; showFit(); });
+    function showFit() {
+      const [[p, q], [r, s]] = fits[fit];
+      const fitsLeft = cut % q === 0, fitsRight = cut % s === 0;
+      cutStepper.show(`cut into ${cut}`, cut, 2, 12);
+      const ruler = bar(0, cut);
+      $("fit-bars").innerHTML = bar(p, q) + bar(0, s, r) + ruler;
+      if (fitsLeft && fitsRight) {
+        const left = p * cut / q, right = r * cut / s;
+        $("fit-bars").innerHTML += bar(left, cut, right);
+        $("fit-equation").innerHTML = `${frac(left, cut)} + ${frac(right, cut)} = ${frac(left + right, cut)}`;
+        say("fit-feedback", `${cut} pieces fit both!`, true);
+      } else {
+        $("fit-equation").textContent = "";
+        say("fit-feedback", fitsLeft ? `${cut} fits the blue amount, but not the orange.`
+          : fitsRight ? `${cut} fits the orange amount, but not the blue.` : `${cut} fits neither amount yet.`);
+      }
+    }
+    createChoices($("fit-targets"), Object.keys(fits), (name) => { fit = name; cut = 2; showFit(); }, fit);
+    showFit();
+
+    // 4. Fill one whole. Sizes are counted in twelfths.
+    const sizes = [2, 3, 4, 6, 12];
+    let placed = [];
+    const found = new Set();
+    const pieceButtons = sizes.map((size) => {
+      const twelfths = 12 / size;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = `1/${size}`;
+      button.addEventListener("click", () => { placed.push(twelfths); showFill(); });
+      $("fill-pieces").appendChild(button);
+      return { button, twelfths };
+    });
+    function showFill() {
+      const used = placed.reduce((sum, t) => sum + t, 0);
+      $("fill-bar").replaceChildren(...placed.map((t) => {
+        const piece = document.createElement("i");
+        piece.style.width = `${t / 12 * 100}%`;
+        piece.textContent = t === 1 ? "" : `1/${12 / t}`;
+        return piece;
+      }));
+      $("fill-bar").setAttribute("aria-label", `${used} twelfths of the bar filled`);
+      pieceButtons.forEach(({ button, twelfths }) => { button.disabled = used + twelfths > 12; });
+      $("fill-undo").disabled = $("fill-clear").disabled = !placed.length;
+
+      const tally = `Found ${found.size} so far.`;
+      if (used < 12) return say("fill-feedback", tally);
+      if (new Set(placed).size < 2) return say("fill-feedback", "Full! Now try it with at least two different sizes.");
+      // The same pieces in another order count as the same way.
+      const way = [...placed].sort((x, y) => y - x).map((t) => `1/${12 / t}`).join(" + ");
+      const repeat = found.has(way);
+      found.add(way);
+      const count = found.size >= 4 ? `That is ${found.size} ways. You did it!` : `Found ${found.size} of 4.`;
+      say("fill-feedback", `${repeat ? "You already have that one." : `${way} = 1.`} ${count}`, true);
+    }
+    $("fill-undo").addEventListener("click", () => { placed.pop(); showFill(); });
+    $("fill-clear").addEventListener("click", () => { placed = []; showFill(); });
+    showFill();
+  </script>
+</body>
+</html>

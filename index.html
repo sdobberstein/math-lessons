@@ -31,6 +31,13 @@
       const blurb = document.createElement("span");
       blurb.textContent = lesson.ready ? lesson.blurb : `${lesson.blurb} (coming soon)`;
       node.append(title, blurb);
+      // A line that skips a level would run behind other lessons, so name those links instead.
+      const far = lesson.needs.filter((id) => depth(lesson) - depth(byId[id]) > 1);
+      if (far.length) {
+        const also = document.createElement("span");
+        also.textContent = `Also uses: ${far.map((id) => byId[id].title).join(", ")}`;
+        node.append(also);
+      }
       nodes[lesson.id] = node;
       (levels[depth(lesson)] ||= []).push(node);
     }
@@ -51,6 +58,7 @@
       const origin = map.getBoundingClientRect();
       for (const lesson of LESSONS) {
         for (const id of lesson.needs) {
+          if (depth(lesson) - depth(byId[id]) > 1) continue;
           const from = nodes[id].getBoundingClientRect();
           const to = nodes[lesson.id].getBoundingClientRect();
           const x1 = from.left + from.width / 2 - origin.left;

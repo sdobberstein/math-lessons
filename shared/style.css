@@ -71,7 +71,7 @@ button:disabled { opacity: 0.35; cursor: default; }
 .feedback.good { color: var(--good); }
 
 /* Tile grid */
-.grid { display: block; width: 100%; max-width: 26rem; margin: 0 auto; }
+.grid { display: block; width: 100%; max-width: 26rem; margin: 0 auto; overflow: visible; }
 .grid.draggable { touch-action: none; cursor: pointer; }
 .grid rect { fill: var(--empty); }
 .grid rect.on { fill: var(--blue); }
@@ -117,7 +117,21 @@ nav.top { display: flex; justify-content: space-between; gap: 1rem; }
 .bar i { flex: 1; background: var(--empty); }
 .bar i + i { border-left: 2px solid var(--ink); }
 .bar i.on { background: var(--blue); }
-.frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.15; margin: 0 0.15em; }
+.bar i.on.second { background: var(--orange); }
+.pieces i { flex: none; display: grid; place-items: center; font-style: normal; font-size: 0.9rem; color: #fff; background: var(--blue); }
+.pieces i:nth-child(even) { background: var(--orange); color: #1f2430; }
+
+/* Place value blocks */
+.blocks { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: flex-end; min-height: 4rem; margin: 0.5rem 0; }
+.block { display: grid; grid-template-columns: repeat(var(--across), 6px); grid-auto-rows: 6px; gap: 1px; }
+.block b { background: var(--blue); }
+.block.ten b { background: var(--orange); }
+.block.one b { background: var(--ink); }
+
+/* Two pictures side by side */
+.pair { display: flex; gap: 1rem; justify-content: center; align-items: flex-start; }
+.pair > div { flex: 1; max-width: 13rem; text-align: center; }
+.grid .fence { fill: none; stroke: var(--orange); stroke-width: 1.8; }.frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.15; margin: 0 0.15em; }
 .frac span:last-child { border-top: 2px solid currentColor; padding: 0 0.2em; }
 
 /* Home page map */
@@ -141,3 +155,10 @@ nav.top { display: flex; justify-content: space-between; gap: 1rem; }
 a.node { border-color: var(--blue); }
 a.node:hover { transform: translateY(-2px); }
 .node.soon { border-style: dashed; }
+.node span + span { margin-top: 0.4rem; font-style: italic; }
+@media (max-width: 30rem) {
+  .level { gap: 0.5rem; }
+  .node { min-width: 0; padding: 0.6rem 0.35rem; }
+  .node strong { font-size: 0.95rem; }
+  .node span { font-size: 0.8rem; }
+}

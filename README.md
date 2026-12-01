@@ -20,6 +20,7 @@ shared/lessons.js     lesson list and what each one builds on
 shared/style.css      shared look
 shared/ui.js          buttons, steppers, feedback and links between lessons
 shared/grid.js        tile grid
+shared/fractions.js   fraction bars
 lessons/<id>/         one folder per lesson
 ```
 

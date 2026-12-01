@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Decimals</title>
+  <link rel="stylesheet" href="../../shared/style.css">
+</head>
+<body>
+  <main>
+    <nav class="top"><a href="../../index.html">← All lessons</a></nav>
+    <h1>Decimals</h1>
+    <p>Which is more money: $0.40 or $0.35? And what do the digits after the dot mean?</p>
+
+    <section class="card">
+      <h2>1. Cut one whole into a hundred</h2>
+      <p>The whole square is 1. A full row is one <strong>tenth</strong>. A single tile is one <strong>hundredth</strong>.</p>
+      <div id="build-grid"></div>
+      <div class="controls" id="build-controls"></div>
+      <p class="big" id="build-decimal" aria-live="polite"></p>
+      <p class="big" id="build-parts"></p>
+      <p><strong>Try this:</strong> make 0.30 and then 0.03. How are they different?</p>
+    </section>
+
+    <section class="card">
+      <h2>2. Which is more?</h2>
+      <p>Guess first, then look.</p>
+      <div class="controls" id="compare-choices"></div>
+      <div class="pair" id="compare-grids"></div>
+      <p class="feedback" id="compare-feedback" aria-live="polite"></p>
+      <div class="controls"><button type="button" id="compare-next">Try another pair</button></div>
+    </section>
+
+    <section class="card">
+      <h2>3. Fractions in disguise</h2>
+      <p>Pick a fraction and see it as a decimal.</p>
+      <div class="controls" id="name-choices"></div>
+      <div id="name-grid"></div>
+      <p class="big" id="name-equation" aria-live="polite"></p>
+    </section>
+
+    <section class="card">
+      <h2>4. Challenge: shade the answer</h2>
+      <p class="big" id="quest"></p>
+      <div id="quest-grid"></div>
+      <div class="controls" id="quest-controls"></div>
+      <p class="big" id="quest-decimal"></p>
+      <div class="controls">
+        <button type="button" id="quest-check">Check</button>
+        <button type="button" id="quest-next">Next puzzle</button>
+      </div>
+      <p class="feedback" id="quest-feedback" aria-live="polite"></p>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>Go deeper (older kids and grown-ups)</summary>
+        <p><strong>Place value keeps going:</strong> left of the dot each place is ten times bigger. Right of it each place is ten times smaller: tenths, hundredths, thousandths.</p>
+        <p><strong>Zeros at the end:</strong> 0.5 and 0.50 are the same amount, since 5 tenths is 50 hundredths.</p>
+        <p><strong>Never ending decimals:</strong> divide 1 by 3 and you get 0.333… forever. Cutting into tens, again and again, never makes exactly three equal parts.</p>
+        <p><strong>Puzzle:</strong> is there a number between 0.4 and 0.41? How many?</p>
+      </details>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>Tips for the helper</summary>
+        <p>Use coins: a dime is a tenth of a dollar and a penny is a hundredth. Many children think 0.35 is more than 0.4 because 35 is more than 4. Let them shade both.</p>
+      </details>
+    </section>
+
+    <nav class="card" id="lesson-nav" aria-label="Connected lessons"></nav>
+  </main>
+
+  <script src="../../shared/lessons.js"></script>
+  <script src="../../shared/ui.js"></script>
+  <script src="../../shared/grid.js"></script>
+  <script src="../../shared/fractions.js"></script>
+  <script>
+    lessonNav("decimals");
+
+    // All amounts are whole numbers of hundredths, which avoids rounding errors.
+    const decimal = (h) => (h / 100).toFixed(2);
+    function hundredGrid(host, h) {
+      const grid = createGrid(host, { maxRows: 10, maxCols: 10 });
+      const shade = (value) => {
+        grid.fill(value, 10);
+        host.querySelector("svg").setAttribute("aria-label", `${value} of 100 tiles shaded`);
+      };
+      shade(h);
+      return shade;
+    }
+
+    // Steppers for tenths and hundredths over a hundred grid.
+    function shader(prefix, start, onChange) {
+      let h = start;
+      const shade = hundredGrid($(`${prefix}-grid`), h);
+      const tenths = createStepper($(`${prefix}-controls`), (step) => { h += step * 10; show(); });
+      const hundredths = createStepper($(`${prefix}-controls`), (step) => { h += step; show(); });
+      function show() {
+        // Limits are in hundredths: one tenth is a step of 10.
+        tenths.show(plural(Math.floor(h / 10), "tenth"), h, 9, 91);
+        hundredths.show(plural(h % 10, "hundredth"), h, 0, 100);
+        shade(h);
+        onChange(h);
+      }
+      show();
+      return () => h;
+    }
+
+    // 1. One whole into a hundred
+    shader("build", 37, (h) => {
+      $("build-decimal").textContent = decimal(h);
+      $("build-parts").innerHTML = h === 100 ? "One whole!"
+        : `<span class="blue">${frac(Math.floor(h / 10), 10)}</span> + <span class="orange">${frac(h % 10, 100)}</span> = ${frac(h, 100)}`;
+    });
+
+    // 2. Which is more?
+    const pairs = [[["0.4", 40], ["0.35", 35]], [["0.09", 9], ["0.1", 10]], [["0.5", 50], ["0.50", 50]], [["0.62", 62], ["0.7", 70]]];
+    let pairIndex = 0;
+    function showPair() {
+      const pair = pairs[pairIndex];
+      const [[first, x], [second, y]] = pair;
+      $("compare-grids").replaceChildren();
+      say("compare-feedback", "");
+      const answer = Math.sign(x - y);
+      createChoices($("compare-choices"), [{ label: first, value: 1 }, { label: second, value: -1 }, { label: "Same", value: 0 }], (guess) => {
+        $("compare-grids").replaceChildren(...pair.map(([name, h]) => {
+          const wrap = document.createElement("div");
+          hundredGrid(wrap, h);
+          const caption = document.createElement("p");
+          caption.textContent = `${name} = ${plural(h, "tile")}`;
+          wrap.appendChild(caption);
+          return wrap;
+        }));
+        const why = answer === 0 ? "They are the same amount." : `${answer > 0 ? first : second} is more.`;
+        say("compare-feedback", guess === answer ? `Yes! ${why}` : `Count the shaded tiles. ${why}`, guess === answer);
+      });
+    }
+    $("compare-next").addEventListener("click", () => { pairIndex = (pairIndex + 1) % pairs.length; showPair(); });
+    showPair();
+
+    // 3. Fractions in disguise
+    const names = [[1, 2], [1, 4], [3, 4], [1, 5], [1, 10], [1, 20]];
+    const shadeName = hundredGrid($("name-grid"), 50);
+    function showName(label) {
+      const [n, d] = label.split("/").map(Number);
+      const h = n * 100 / d;
+      shadeName(h);
+      $("name-equation").innerHTML = `${frac(n, d)} = ${frac(h, 100)} = ${decimal(h)}`;
+    }
+    createChoices($("name-choices"), names.map(([n, d]) => `${n}/${d}`), showName, "1/2");
+    showName("1/2");
+
+    // 4. Shade the answer
+    const quests = [
+      { ask: "Shade 0.6", test: (h) => h === 60 },
+      { ask: "Shade 0.08", test: (h) => h === 8 },
+      { ask: "Shade the same amount as 2/5", test: (h) => h === 40 },
+      { ask: "Shade a number between 0.3 and 0.4", test: (h) => h > 30 && h < 40 },
+      { ask: "Shade 0.05 more than 0.48", test: (h) => h === 53 },
+      { ask: "Shade what you add to 0.75 to make 1", test: (h) => h === 25 }
+    ];
+    let questIndex = 0;
+    const shaded = shader("quest", 0, (h) => {
+      $("quest-decimal").textContent = decimal(h);
+      say("quest-feedback", "");
+    });
+    function showQuest() {
+      $("quest").textContent = quests[questIndex].ask;
+      say("quest-feedback", `Puzzle ${questIndex + 1} of ${quests.length}`);
+    }
+    $("quest-check").addEventListener("click", () => {
+      const right = quests[questIndex].test(shaded());
+      say("quest-feedback", right ? `Yes! ${decimal(shaded())} works.` : `Not yet. You shaded ${decimal(shaded())}.`, right);
+    });
+    $("quest-next").addEventListener("click", () => { questIndex = (questIndex + 1) % quests.length; showQuest(); });
+    showQuest();
+  </script>
+</body>
+</html>

@@ -74,13 +74,9 @@
 
   <script src="../../shared/lessons.js"></script>
   <script src="../../shared/ui.js"></script>
+  <script src="../../shared/fractions.js"></script>
   <script>
     lessonNav("fractions");
-
-    const frac = (n, d) => `<span class="frac" aria-label="${n} over ${d}"><span>${n}</span><span>${d}</span></span>`;
-    const bar = (n, d) =>
-      `<div class="bar" role="img" aria-label="${n} of ${d} equal pieces colored">` +
-      Array.from({ length: d }, (_, i) => `<i${i < n ? ' class="on"' : ""}></i>`).join("") + "</div>";
 
     // Steppers for a numerator and denominator. Returns the current values.
     function fractionControls(host, n, d, onChange) {

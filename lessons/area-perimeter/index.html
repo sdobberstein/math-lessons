@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Area and perimeter</title>
+  <link rel="stylesheet" href="../../shared/style.css">
+</head>
+<body>
+  <main>
+    <nav class="top"><a href="../../index.html">← All lessons</a></nav>
+    <h1>Area &amp; perimeter</h1>
+    <p>You are building a pen for a rabbit with 16 pieces of fence. Does the shape you choose change how much room the rabbit gets?</p>
+
+    <section class="card">
+      <h2>1. Inside and around</h2>
+      <p><strong>Area</strong> counts the tiles inside. <strong>Perimeter</strong> counts the tile edges around the outside. Drag to change the rectangle.</p>
+      <div id="build-grid"></div>
+      <div class="controls" id="build-controls"></div>
+      <p class="big" id="build-area" aria-live="polite"></p>
+      <p class="big orange" id="build-perimeter" aria-live="polite"></p>
+      <p><strong>Try this:</strong> add one row. How much does the area grow? How much does the fence grow?</p>
+    </section>
+
+    <section class="card">
+      <h2>2. Which needs more fence?</h2>
+      <div class="pair" id="compare-grids"></div>
+      <p>Guess first!</p>
+      <div class="controls" id="compare-choices"></div>
+      <p class="feedback" id="compare-feedback" aria-live="polite"></p>
+      <div class="controls"><button type="button" id="compare-next">Try another pair</button></div>
+    </section>
+
+    <section class="card">
+      <h2>3. Take a bite</h2>
+      <p>Bite a square out of the corner. The area gets smaller. What happens to the perimeter? Guess, then bite.</p>
+      <div id="bite-grid"></div>
+      <div class="controls" id="bite-controls"></div>
+      <p class="big" id="bite-area" aria-live="polite"></p>
+      <p class="big orange" id="bite-perimeter" aria-live="polite"></p>
+      <p><strong>Wonder:</strong> trace the new edges of the bite with your finger. Which old edges do they replace?</p>
+    </section>
+
+    <section class="card">
+      <h2>4. Challenge: the roomiest pen</h2>
+      <p>Pick a length of fence. Find every rectangle that uses exactly that much. Which has the most room? A turned rectangle counts as the same one.</p>
+      <div class="controls" id="targets"></div>
+      <div id="pen-grid"></div>
+      <div class="controls" id="pen-controls"></div>
+      <p class="big" id="pen-now"></p>
+      <div class="controls"><button type="button" id="pen-check">Check my pen</button></div>
+      <p class="feedback" id="pen-feedback" aria-live="polite"></p>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>Go deeper (older kids and grown-ups)</summary>
+        <p><strong>Formulas:</strong> for a rectangle with sides <em>a</em> and <em>b</em>, the area is <em>a × b</em> and the perimeter is <em>2 × (a + b)</em>.</p>
+        <p><strong>Units:</strong> perimeter is a length, measured in units such as meters. Area is counted in squares, such as square meters.</p>
+        <p><strong>The roomiest rectangle:</strong> for a fixed perimeter, the square has the largest area. Among all shapes, the circle does even better.</p>
+        <p><strong>Puzzle:</strong> can you find a rectangle with whole-number sides whose area and perimeter are the same number?</p>
+      </details>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>Tips for the helper</summary>
+        <p>Use a loop of string around square crackers or blocks. Move the same string into different rectangles and count what fits inside. Mixing up area and perimeter is common, so keep asking "inside or around?"</p>
+      </details>
+    </section>
+
+    <nav class="card" id="lesson-nav" aria-label="Connected lessons"></nav>
+  </main>
+
+  <script src="../../shared/lessons.js"></script>
+  <script src="../../shared/ui.js"></script>
+  <script src="../../shared/grid.js"></script>
+  <script>
+    lessonNav("area-perimeter");
+
+    // Draws the "fence" around a shape, as an outline over a grid.
+    function fence(host) {
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("class", "fence");
+      host.querySelector("svg").appendChild(path);
+      // bite = side of the square missing from the bottom-right corner
+      return (rows, cols, bite = 0) => {
+        const w = cols * 10, h = rows * 10, b = bite * 10;
+        path.setAttribute("d", `M 0 0 H ${w} V ${h - b} H ${w - b} V ${h} H 0 Z`);
+      };
+    }
+
+    // A draggable grid with a fence and row and column buttons.
+    function builder(prefix, rows, cols, onChange) {
+      let rowStepper, colStepper, outline;
+      const render = (r, c) => {
+        if (!outline) return;
+        rowStepper.show(plural(r, "row"), r, 1, 10);
+        colStepper.show(`${c} in each`, c, 1, 10);
+        outline(r, c);
+        onChange(r, c);
+      };
+      const grid = createGrid($(`${prefix}-grid`), { maxRows: 10, maxCols: 10, rows, cols, draggable: true, onChange: render });
+      outline = fence($(`${prefix}-grid`));
+      rowStepper = createStepper($(`${prefix}-controls`), (step) => grid.set(grid.rows + step, grid.cols));
+      colStepper = createStepper($(`${prefix}-controls`), (step) => grid.set(grid.rows, grid.cols + step));
+      grid.set(rows, cols);
+      return grid;
+    }
+
+    // 1. Inside and around
+    builder("build", 3, 5, (r, c) => {
+      $("build-area").textContent = `Area: ${r} × ${c} = ${r * c} tiles`;
+      $("build-perimeter").textContent = `Perimeter: ${c} + ${r} + ${c} + ${r} = ${2 * (r + c)}`;
+    });
+
+    // 2. Which needs more fence?
+    const pairs = [[[4, 4], [2, 8]], [[3, 5], [1, 7]], [[6, 6], [4, 9]], [[5, 5], [3, 6]]];
+    let pairIndex = 0;
+    function showPair() {
+      const shapes = pairs[pairIndex];
+      const lengths = shapes.map(([r, c]) => 2 * (r + c));
+      const captions = [];
+      $("compare-grids").replaceChildren(...shapes.map(([r, c], i) => {
+        const wrap = document.createElement("div");
+        createGrid(wrap, { maxRows: 9, maxCols: 9, rows: r, cols: c });
+        fence(wrap)(r, c);
+        const caption = document.createElement("p");
+        caption.textContent = `${i ? "B" : "A"}: ${r} × ${c}`;
+        captions.push(caption);
+        wrap.appendChild(caption);
+        return wrap;
+      }));
+      say("compare-feedback", "");
+      const answer = Math.sign(lengths[0] - lengths[1]); // 1 = A, -1 = B, 0 = same
+      createChoices($("compare-choices"), [{ label: "A", value: 1 }, { label: "B", value: -1 }, { label: "Same", value: 0 }], (guess) => {
+        shapes.forEach(([r, c], i) => {
+          captions[i].textContent = `${i ? "B" : "A"}: area ${r * c}, fence ${lengths[i]}`;
+        });
+        const why = answer === 0 ? `Both need ${lengths[0]}.` : `${answer > 0 ? "A" : "B"} needs more fence.`;
+        say("compare-feedback", guess === answer ? `Yes! ${why}` : `Count around the outside. ${why}`, guess === answer);
+      });
+    }
+    $("compare-next").addEventListener("click", () => { pairIndex = (pairIndex + 1) % pairs.length; showPair(); });
+    showPair();
+
+    // 3. Take a bite
+    const ROWS = 6, COLS = 8;
+    let bite = 0;
+    createGrid($("bite-grid"), { maxRows: ROWS, maxCols: COLS, rows: ROWS, cols: COLS });
+    const biteTiles = $("bite-grid").querySelectorAll("rect");
+    const biteFence = fence($("bite-grid"));
+    const biteStepper = createStepper($("bite-controls"), (step) => { bite += step; showBite(); });
+    function showBite() {
+      biteStepper.show(bite ? `bite ${bite} × ${bite}` : "no bite", bite, 0, 5);
+      biteTiles.forEach((tile, i) => {
+        const bitten = Math.floor(i / COLS) >= ROWS - bite && i % COLS >= COLS - bite;
+        tile.classList.toggle("on", !bitten);
+      });
+      biteFence(ROWS, COLS, bite);
+      $("bite-area").textContent = `Area: ${ROWS * COLS} − ${bite * bite} = ${ROWS * COLS - bite * bite}`;
+      $("bite-perimeter").textContent = `Perimeter: ${2 * (ROWS + COLS)}`;
+    }
+    showBite();
+
+    // 4. The roomiest pen
+    let target = 16;
+    const found = {}; // fence length -> set of shortest sides found
+    const pen = builder("pen", 2, 3, (r, c) => {
+      $("pen-now").textContent = `Fence: ${2 * (r + c)} · Room: ${r * c}`;
+      say("pen-feedback", "");
+    });
+    function progress() {
+      const have = [...(found[target] || [])].sort((a, b) => a - b);
+      const half = target / 2;
+      const total = Math.floor(half / 2);
+      const list = have.map((a) => `${a} × ${half - a} (room ${a * (half - a)})`).join(", ");
+      const head = have.length === total ? `You found all of them! The ${total} × ${total} square is roomiest.`
+        : `Found ${have.length} of ${total} pens with fence ${target}.`;
+      return list ? `${head} ${list}` : head;
+    }
+    // The "square is roomiest" message relies on every target being a multiple of 4.
+    createChoices($("targets"), [12, 16, 20], (n) => { target = n; say("pen-feedback", progress()); }, target);
+    $("pen-check").addEventListener("click", () => {
+      const length = 2 * (pen.rows + pen.cols);
+      if (length !== target) {
+        return say("pen-feedback", `That uses ${length} fence. You need ${length < target ? target - length + " more" : length - target + " less"}.`);
+      }
+      const set = (found[target] ||= new Set());
+      const side = Math.min(pen.rows, pen.cols);
+      const repeat = set.has(side);
+      set.add(side);
+      say("pen-feedback", repeat ? `You already have that one. ${progress()}` : progress(), true);
+    });
+    say("pen-feedback", progress());
+  </script>
+</body>
+</html>
