@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Below zero</title>
+  <link rel="stylesheet" href="../../shared/style.css">
+</head>
+<body>
+  <main>
+    <nav class="top"><a href="../../index.html">← All lessons</a></nav>
+    <h1>Below zero</h1>
+    <p>It is 3 degrees outside. Tonight it will get 7 degrees colder. What will the thermometer say?</p>
+
+    <section class="card">
+      <h2>1. Colder and colder</h2>
+      <p>Make it colder and watch the thermometer. What happens after it reaches 0?</p>
+      <div id="thermo"></div>
+      <div class="controls" id="thermo-controls"></div>
+      <p class="big" id="thermo-reading" aria-live="polite"></p>
+      <p class="feedback" id="thermo-words"></p>
+      <p><strong>Try this:</strong> start at 3 and make it 7 degrees colder. Where do you end up?</p>
+    </section>
+
+    <section class="card">
+      <h2>2. Hop past zero</h2>
+      <p>The number line keeps going to the left of 0. Numbers there have a minus sign and are called <strong>negative</strong>.</p>
+      <div class="controls" id="hop-kind"></div>
+      <div id="hop-line"></div>
+      <div class="controls" id="hop-controls"></div>
+      <p class="big" id="hop-equation" aria-live="polite"></p>
+      <p class="feedback" id="hop-story"></p>
+      <p><strong>Try this:</strong> start at 3 and take away 7. How many hops get you to 0? How many after that?</p>
+    </section>
+
+    <section class="card">
+      <h2>3. Which is colder?</h2>
+      <p>Guess first, then look at the number line.</p>
+      <div class="controls" id="cold-choices"></div>
+      <div id="cold-line"></div>
+      <p class="feedback" id="cold-feedback" aria-live="polite"></p>
+      <div class="controls"><button type="button" id="cold-next">Try another pair</button></div>
+    </section>
+
+    <section class="card">
+      <h2>4. Challenge: balloons and sandbags</h2>
+      <p>Each <span class="blue">balloon</span> lifts the basket up 1. Each <span class="orange">sandbag</span> pulls it down 1. Solve the puzzle using only the buttons that work.</p>
+      <p class="feedback" id="sky-goal"></p>
+      <div id="sky"></div>
+      <div class="controls">
+        <button type="button" id="balloon-add">Add a balloon</button>
+        <button type="button" id="balloon-remove">Take away a balloon</button>
+      </div>
+      <div class="controls">
+        <button type="button" id="bag-add">Add a sandbag</button>
+        <button type="button" id="bag-remove">Take away a sandbag</button>
+      </div>
+      <p class="big" id="sky-equation" aria-live="polite"></p>
+      <p class="feedback" id="sky-feedback" aria-live="polite"></p>
+      <div class="controls">
+        <button type="button" id="sky-reset">Start over</button>
+        <button type="button" id="sky-next">Next puzzle</button>
+      </div>
+      <p><strong>Wonder:</strong> taking something away usually makes a number smaller. Why does taking away a sandbag make the basket go up?</p>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>Go deeper (older kids and grown-ups)</summary>
+        <p><strong>Integers:</strong> the whole numbers together with their negatives (…, −2, −1, 0, 1, 2, …) are called <em>integers</em>.</p>
+        <p><strong>Subtracting a negative:</strong> taking away a sandbag is <em>5 − (−1) = 6</em>. Removing something that pulls down is the same as lifting up, so subtracting a negative adds.</p>
+        <p><strong>Adding a negative:</strong> adding a sandbag is <em>5 + (−1) = 4</em>, the same as taking away 1.</p>
+        <p><strong>Distance from zero:</strong> −4 and 4 are both 4 steps from zero. That distance is called the <em>absolute value</em>, written |−4| = 4.</p>
+        <p><strong>Puzzle:</strong> three sandbags that each pull down 2 pull down 6 in all, so 3 × (−2) = −6. What would taking away three of those sandbags do?</p>
+      </details>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>Tips for the helper</summary>
+        <p>A real thermometer, an elevator with basement floors, or a sea-level chart all help. Many children think −5 is bigger than −2 because 5 is bigger than 2. Ask "Which is colder?" or "Which floor is lower?" instead of "Which is bigger?" at first.</p>
+      </details>
+    </section>
+
+    <nav class="card" id="lesson-nav" aria-label="Connected lessons"></nav>
+  </main>
+
+  <script src="../../shared/lessons.js"></script>
+  <script src="../../shared/ui.js"></script>
+  <script>
+    lessonNav("negatives");
+
+    const NS = "http://www.w3.org/2000/svg";
+    // Numbers with a proper minus sign.
+    const show = (n) => (n < 0 ? `−${-n}` : String(n));
+    function svgEl(name, attrs = {}) {
+      const el = document.createElementNS(NS, name);
+      for (const [key, value] of Object.entries(attrs)) el.setAttribute(key, value);
+      return el;
+    }
+
+    // 1. Thermometer, from −10 to 10.
+    let temp = 3;
+    const ty = (t) => 170 - t * 14;
+    const thermo = svgEl("svg", { viewBox: "0 0 120 345", class: "thermo", role: "img" });
+    thermo.append(svgEl("rect", { class: "tube", x: 58, y: 16, width: 22, height: 310, rx: 11 }));
+    for (let t = -10; t <= 10; t++) {
+      thermo.append(svgEl("line", { class: t === 0 ? "zero" : "tick", x1: t === 0 ? 40 : 48, x2: 56, y1: ty(t), y2: ty(t) }));
+      if (t % 2 === 0) {
+        const label = svgEl("text", { x: t === 0 ? 36 : 44, y: ty(t) });
+        label.textContent = show(t);
+        thermo.append(label);
+      }
+    }
+    const mercury = svgEl("rect", { class: "mercury", x: 63, width: 12, rx: 6 });
+    thermo.append(mercury, svgEl("circle", { class: "mercury", cx: 69, cy: 326, r: 15 }));
+    $("thermo").append(thermo);
+    const tempStepper = createStepper($("thermo-controls"), (step) => { temp += step; showTemp(); });
+    function showTemp() {
+      tempStepper.show(`${show(temp)} degrees`, temp, -10, 10);
+      mercury.setAttribute("y", ty(temp));
+      mercury.setAttribute("height", 326 - ty(temp));
+      thermo.setAttribute("aria-label", `Thermometer showing ${show(temp)} degrees`);
+      $("thermo-reading").textContent = `${show(temp)}°`;
+      $("thermo-words").textContent = temp === 0 ? "Exactly zero."
+        : temp > 0 ? `${temp} above zero.` : `${-temp} below zero. We write it with a minus sign: ${show(temp)}.`;
+    }
+    showTemp();
+
+    // A number line from −10 to 10. marks are { n, kind } dots to draw.
+    const lx = (n) => 15 + (n + 10) * 18;
+    function numberLine(label, hops = [], marks = []) {
+      let drawing = `<line x1="${lx(-10)}" y1="50" x2="${lx(10)}" y2="50"/>`;
+      for (let n = -10; n <= 10; n++) {
+        drawing += `<line x1="${lx(n)}" y1="${n ? 45 : 38}" x2="${lx(n)}" y2="${n ? 55 : 62}"/>`;
+        drawing += `<text x="${lx(n)}" y="${n % 2 ? 92 : 73}">${show(n)}</text>`;
+      }
+      for (const [from, to] of hops) {
+        drawing += `<path class="hop" d="M ${lx(from)} 44 Q ${lx((from + to) / 2)} 14 ${lx(to)} 44"/>`;
+      }
+      for (const { n, kind } of marks) drawing += `<circle class="${kind}" cx="${lx(n)}" cy="50" r="6"/>`;
+      return `<svg class="line" viewBox="0 0 390 102" role="img" aria-label="${label}">${drawing}</svg>`;
+    }
+
+    // 2. Hop past zero
+    let hopStart = 3, hopBy = 7, adding = false;
+    const hopStartStepper = createStepper($("hop-controls"), (step) => { hopStart += step; showHops(); });
+    const hopByStepper = createStepper($("hop-controls"), (step) => { hopBy += step; showHops(); });
+    createChoices($("hop-kind"), [{ label: "Take away", value: false }, { label: "Add", value: true }], (value) => { adding = value; showHops(); }, false);
+    function showHops() {
+      const room = adding ? 10 - hopStart : hopStart + 10;
+      hopBy = Math.min(hopBy, room);
+      const end = adding ? hopStart + hopBy : hopStart - hopBy;
+      hopStartStepper.show(`start at ${show(hopStart)}`, hopStart, -10, 10);
+      hopByStepper.show(`${adding ? "add" : "take away"} ${hopBy}`, hopBy, 0, room);
+      const dir = adding ? 1 : -1;
+      const hops = Array.from({ length: hopBy }, (_, i) => [hopStart + dir * i, hopStart + dir * (i + 1)]);
+      $("hop-line").innerHTML = numberLine(`Start at ${show(hopStart)}, hop ${adding ? "right" : "left"} ${hopBy} to ${show(end)}`, hops, [{ n: end, kind: "" }]);
+      $("hop-equation").textContent = `${show(hopStart)} ${adding ? "+" : "−"} ${hopBy} = ${show(end)}`;
+      // Crossing zero is easiest in two parts: get to zero, then keep going.
+      const toZero = Math.abs(hopStart);
+      const crosses = hopStart !== 0 && Math.sign(end) === -Math.sign(hopStart);
+      $("hop-story").textContent = crosses
+        ? `${toZero} ${toZero === 1 ? "hop gets" : "hops get"} you to 0, then ${hopBy - toZero} more past it.`
+        : "";
+    }
+    showHops();
+
+    // 3. Which is colder?
+    const pairs = [[-2, -5], [-1, 1], [0, -3], [-8, -6], [4, -4]];
+    let pairIndex = 0;
+    function showCold() {
+      const [a, b] = pairs[pairIndex];
+      const colder = Math.min(a, b);
+      $("cold-line").innerHTML = numberLine("Number line");
+      say("cold-feedback", "");
+      createChoices($("cold-choices"), [a, b].map((n) => ({ label: `${show(n)}°`, value: n })), (guess) => {
+        $("cold-line").innerHTML = numberLine(`${show(a)} and ${show(b)} on the number line`, [], [{ n: a, kind: "" }, { n: b, kind: "second" }]);
+        const why = `${show(colder)} is further left, ${Math.abs(a - b)} below ${show(Math.max(a, b))}.`;
+        say("cold-feedback", guess === colder ? `Yes! ${why}` : `Look at the number line. ${why}`, guess === colder);
+      });
+    }
+    $("cold-next").addEventListener("click", () => { pairIndex = (pairIndex + 1) % pairs.length; showCold(); });
+    showCold();
+
+    // 4. Balloons and sandbags. Height = balloons − sandbags.
+    const puzzles = [
+      { start: [2, 5], goal: 0, ask: "Get the basket to 0 using only the sandbag buttons.", allow: ["bag-add", "bag-remove"] },
+      { start: [6, 3], goal: -2, ask: "Get the basket to −2 using only the balloon buttons.", allow: ["balloon-add", "balloon-remove"] },
+      { start: [5, 4], goal: 4, ask: "Get the basket up to 4 without adding any balloons.", allow: ["balloon-remove", "bag-add", "bag-remove"] },
+      { start: [1, 6], goal: -1, ask: "Get the basket to −1 using only the take-away buttons.", allow: ["balloon-remove", "bag-remove"] }
+    ];
+    let puzzleIndex = 0, balloons = 0, sandbags = 0;
+    const sy = (h) => 100 - h * 13;
+    const sky = svgEl("svg", { viewBox: "0 -45 200 275", class: "balloon", role: "img" });
+    for (let h = -6; h <= 6; h++) {
+      sky.append(svgEl("line", { class: h === 0 ? "zero" : "tick", x1: h === 0 ? 30 : 34, x2: h === 0 ? 48 : 42, y1: sy(h), y2: sy(h) }));
+      if (h % 2 === 0) {
+        const label = svgEl("text", { x: 26, y: sy(h) });
+        label.textContent = show(h);
+        sky.append(label);
+      }
+    }
+    const rider = svgEl("g", { class: "rider" });
+    sky.append(rider);
+    $("sky").append(sky);
+
+    function drawSky() {
+      const height = balloons - sandbags;
+      const parts = [];
+      for (let i = 0; i < balloons; i++) {
+        const x = 120 + ((i % 4) - 1.5) * 20, y = -36 - Math.floor(i / 4) * 20;
+        parts.push(svgEl("line", { class: "rope", x1: x, y1: y + 9, x2: 120, y2: -7 }), svgEl("circle", { class: "lift", cx: x, cy: y, r: 9 }));
+      }
+      for (let i = 0; i < sandbags; i++) {
+        const x = 120 + ((i % 4) - 1.5) * 18, y = 18 + Math.floor(i / 4) * 18;
+        parts.push(svgEl("line", { class: "rope", x1: 120, y1: 7, x2: x, y2: y }), svgEl("rect", { class: "sandbag", x: x - 6, y, width: 12, height: 13, rx: 3 }));
+      }
+      // A dashed line from the scale to the basket makes its height easy to read.
+      parts.push(svgEl("line", { class: "reading", x1: 42, y1: 0, x2: 104, y2: 0 }));
+      parts.push(svgEl("rect", { class: "basket", x: 104, y: -7, width: 32, height: 14, rx: 3 }));
+      rider.replaceChildren(...parts);
+      rider.style.transform = `translate(0px, ${sy(height)}px)`;
+      sky.setAttribute("aria-label", `${plural(balloons, "balloon")} and ${plural(sandbags, "sandbag")}. The basket is at ${show(height)}.`);
+    }
+
+    function setButtons() {
+      const { allow, goal } = puzzles[puzzleIndex];
+      const done = balloons - sandbags === goal;
+      const limits = { "balloon-add": balloons < 6, "balloon-remove": balloons > 0, "bag-add": sandbags < 6, "bag-remove": sandbags > 0 };
+      for (const [id, ok] of Object.entries(limits)) $(id).disabled = done || !ok || !allow.includes(id);
+    }
+
+    function move(changeBalloons, changeBags) {
+      const before = balloons - sandbags;
+      balloons += changeBalloons;
+      sandbags += changeBags;
+      const after = balloons - sandbags;
+      const op = changeBalloons ? (changeBalloons > 0 ? "+ 1" : "− 1") : (changeBags > 0 ? "+ (−1)" : "− (−1)");
+      $("sky-equation").textContent = `${show(before)} ${op} = ${show(after)}`;
+      drawSky();
+      const { goal } = puzzles[puzzleIndex];
+      if (after === goal) say("sky-feedback", `You made it to ${show(goal)}!`, true);
+      else if (changeBags < 0) say("sky-feedback", "Taking away a sandbag lifts the basket up 1.");
+      else say("sky-feedback", `Goal: ${show(goal)}. You are at ${show(after)}.`);
+      setButtons();
+    }
+    $("balloon-add").addEventListener("click", () => move(1, 0));
+    $("balloon-remove").addEventListener("click", () => move(-1, 0));
+    $("bag-add").addEventListener("click", () => move(0, 1));
+    $("bag-remove").addEventListener("click", () => move(0, -1));
+
+    function startPuzzle() {
+      const { start, ask } = puzzles[puzzleIndex];
+      [balloons, sandbags] = start;
+      $("sky-goal").textContent = ask;
+      $("sky-equation").textContent = `${balloons} − ${sandbags} = ${show(balloons - sandbags)}`;
+      say("sky-feedback", `Puzzle ${puzzleIndex + 1} of ${puzzles.length}. Height is balloons take away sandbags.`);
+      drawSky();
+      setButtons();
+    }
+    $("sky-reset").addEventListener("click", startPuzzle);
+    $("sky-next").addEventListener("click", () => { puzzleIndex = (puzzleIndex + 1) % puzzles.length; startPuzzle(); });
+    startPuzzle();
+  </script>
+</body>
+</html>

@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mystery side rectangles</title>
+  <link rel="stylesheet" href="../../shared/style.css">
+</head>
+<body>
+  <main>
+    <nav class="top"><a href="../../index.html">← All lessons</a></nav>
+    <h1>Rectangles with a mystery side</h1>
+    <p>A rectangle is 3 rows tall. Its length is a mystery number, plus 2 more. Can you say how many tiles it has without knowing the mystery number?</p>
+
+    <section class="card">
+      <h2>1. One mystery side</h2>
+      <p>An <span class="orange">x-bar</span> is a strip of tiles whose length is a mystery. We call that length <strong><i class="var">x</i></strong>. The <span class="muted-text">small squares</span> are single tiles.</p>
+      <p>In algebra we leave out the × sign next to a letter, so it can't be mixed up with the letter <i class="var">x</i>: 3(<i class="var">x</i> + 2) means 3 × (<i class="var">x</i> + 2), and 3<i class="var">x</i> means 3 × <i class="var">x</i>.</p>
+      <div id="one-tiles"></div>
+      <div class="controls" id="one-controls"></div>
+      <p class="big" id="one-equation" aria-live="polite"></p>
+      <div class="controls" id="one-peek"></div>
+      <p class="feedback" id="one-check" aria-live="polite"></p>
+      <p><strong>Try this:</strong> peek with different values of x. Do both sides always match? Why?</p>
+    </section>
+
+    <section class="card">
+      <h2>2. Spot the mistake</h2>
+      <p class="big" id="guess-question"></p>
+      <p>Which is the same amount? Guess first, then see the tiles.</p>
+      <div class="controls" id="guess-choices"></div>
+      <div id="guess-tiles"></div>
+      <p class="feedback" id="guess-feedback" aria-live="polite"></p>
+      <div class="controls"><button type="button" id="guess-next">Try another</button></div>
+    </section>
+
+    <section class="card">
+      <h2>3. Two mystery sides</h2>
+      <p>Now both sides are a mystery plus some extra. The rectangle breaks into four parts. A <span class="blue">big square</span> is <i class="var">x</i> by <i class="var">x</i>, which we write <strong><i class="var">x</i>²</strong>.</p>
+      <div id="two-tiles"></div>
+      <div class="controls" id="two-controls"></div>
+      <p class="big" id="two-equation" aria-live="polite"></p>
+      <div class="controls" id="two-peek"></div>
+      <p class="feedback" id="two-check" aria-live="polite"></p>
+    </section>
+
+    <section class="card">
+      <h2>4. Challenge: rebuild the rectangle</h2>
+      <p>Someone built a rectangle and then mixed up the pieces. Use all of these pieces to make a rectangle again.</p>
+      <p class="big" id="build-target"></p>
+      <p class="feedback" id="build-pieces"></p>
+      <div id="build-tiles"></div>
+      <div class="controls" id="build-controls"></div>
+      <p class="big" id="build-now"></p>
+      <div class="controls">
+        <button type="button" id="build-check">Check</button>
+        <button type="button" id="build-next">Next puzzle</button>
+      </div>
+      <p class="feedback" id="build-feedback" aria-live="polite"></p>
+      <p><strong>Wonder:</strong> the two extra numbers multiply to make the small squares. What do they add to make?</p>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>Go deeper (older kids and grown-ups)</summary>
+        <p><strong>Distributive property:</strong> <em>3(<i class="var">x</i> + 2) = 3<i class="var">x</i> + 6</em>. It is the same cut you made in Multiplication as rectangles, with one side unknown.</p>
+        <p><strong>Expanding brackets:</strong> <em>(<i class="var">x</i> + 2)(<i class="var">x</i> + 3) = <i class="var">x</i>² + 3<i class="var">x</i> + 2<i class="var">x</i> + 6 = <i class="var">x</i>² + 5<i class="var">x</i> + 6</em>. Each of the four parts of the rectangle is one term. Some people remember this as "FOIL", but the rectangle shows why it works.</p>
+        <p><strong>Factoring:</strong> the challenge runs it backwards. To factor <em><i class="var">x</i>² + 7<i class="var">x</i> + 12</em>, find two numbers that multiply to 12 and add to 7: 3 and 4, so it is <em>(<i class="var">x</i> + 3)(<i class="var">x</i> + 4)</em>.</p>
+        <p><strong>With negatives:</strong> <em>(<i class="var">x</i> − 2)</em> means a side 2 shorter than <i class="var">x</i>. The pieces still add up, but some count as taking away. See Below zero.</p>
+        <p><strong>Puzzle:</strong> is <em>(<i class="var">x</i> + 1)²</em> the same as <em><i class="var">x</i>² + 1</em>? Build (<i class="var">x</i> + 1)(<i class="var">x</i> + 1) and count the pieces.</p>
+      </details>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>Tips for the helper</summary>
+        <p>Cut paper strips of an unknown length (don't measure them!) and small squares, and build these rectangles on the table. The most common mistake is 3(<i class="var">x</i> + 2) = 3<i class="var">x</i> + 2. Ask "How many small squares are there really?" Peeking with a number for <i class="var">x</i> is a good way to check any answer.</p>
+      </details>
+    </section>
+
+    <nav class="card" id="lesson-nav" aria-label="Connected lessons"></nav>
+  </main>
+
+  <script src="../../shared/lessons.js"></script>
+  <script src="../../shared/ui.js"></script>
+  <script>
+    lessonNav("expanding");
+
+    const NS = "http://www.w3.org/2000/svg";
+    const X = '<i class="var">x</i>'; // the letter x, set apart from the × sign
+    const MYSTERY = 4.4; // drawn length of x when it is unknown: deliberately not a whole number of tiles
+    function svgEl(name, attrs = {}) {
+      const el = document.createElementNS(NS, name);
+      for (const [key, value] of Object.entries(attrs)) el.setAttribute(key, value);
+      return el;
+    }
+
+    // "x² + 5x + 6" as HTML, leaving out zero terms.
+    function poly(squares, bars, ones) {
+      const terms = [];
+      if (squares) terms.push(`${squares === 1 ? "" : squares}${X}²`);
+      if (bars) terms.push(`${bars === 1 ? "" : bars}${X}`);
+      if (ones || !terms.length) terms.push(String(ones));
+      return terms.join(" + ");
+    }
+    const plusOnes = (n) => (n ? `${X} + ${n}` : X);
+
+    /*
+     * Draws a rectangle of algebra tiles. rows and cols list side pieces, each "x" or 1.
+     * xValue is the number x stands for, or 0 while it is a mystery.
+     */
+    function drawTiles(host, rows, cols, xValue) {
+      const U = 20, PAD = 22;
+      const size = (part) => (part === "x" ? (xValue || MYSTERY) : 1) * U;
+      const width = cols.reduce((sum, c) => sum + size(c), 0);
+      const height = rows.reduce((sum, r) => sum + size(r), 0);
+      // A fixed scale, so a small square is always the same size on screen.
+      const svg = svgEl("svg", { viewBox: `0 0 ${PAD + width + 4} ${PAD + height + 4}`, width: (PAD + width + 4) * 1.4, class: "alg", role: "img" });
+      const label = (text, x, y, cls) => {
+        const t = svgEl("text", { x, y, class: cls });
+        t.textContent = text;
+        svg.append(t);
+      };
+      let x = PAD;
+      for (const c of cols) { label(c === "x" ? "x" : "1", x + size(c) / 2, PAD / 2, c === "x" ? "side var" : "side"); x += size(c); }
+      let y = PAD;
+      for (const r of rows) {
+        label(r === "x" ? "x" : "1", PAD / 2, y + size(r) / 2, r === "x" ? "side var" : "side");
+        x = PAD;
+        for (const c of cols) {
+          const w = size(c), h = size(r);
+          const kind = r === "x" && c === "x" ? "sq" : r === "x" || c === "x" ? "xbar" : "one";
+          svg.append(svgEl("rect", { class: kind, x, y, width: w, height: h, rx: 2 }));
+          // With x known, mark off single tiles so the pieces can be counted.
+          if (xValue && kind !== "one") {
+            for (let k = 1; k < w / U; k++) svg.append(svgEl("line", { class: "inner", x1: x + k * U, y1: y, x2: x + k * U, y2: y + h }));
+            for (let k = 1; k < h / U; k++) svg.append(svgEl("line", { class: "inner", x1: x, y1: y + k * U, x2: x + w, y2: y + k * U }));
+          }
+          if (kind === "sq") label("x²", x + w / 2, y + h / 2, "on-sq var");
+          if (kind === "xbar") label("x", x + w / 2, y + h / 2, "on-bar var");
+          x += w;
+        }
+        y += size(r);
+      }
+      const count = (kind) => rows.reduce((sum, r) => sum + cols.filter((c) => (r === "x") + (c === "x") === kind).length, 0);
+      svg.setAttribute("aria-label", `Rectangle made of ${count(2)} big squares, ${count(1)} x-bars and ${count(0)} small squares`);
+      host.replaceChildren(svg);
+    }
+    const ones = (n) => Array(n).fill(1);
+
+    // A "peek" stepper: x is a mystery (0) or a number from 1 to 9.
+    function peekStepper(host, onChange) {
+      let value = 0;
+      const stepper = createStepper(host, (step) => { value += step; render(); });
+      function render() {
+        stepper.show(value ? `peek: x = ${value}` : "x is a mystery", value, 0, 9);
+        onChange(value);
+      }
+      return { render, get value() { return value; } };
+    }
+
+    // 1. One mystery side: rows × (x + extra)
+    let oneRows = 3, oneExtra = 2;
+    const oneRowStepper = createStepper($("one-controls"), (step) => { oneRows += step; onePeek.render(); });
+    const oneExtraStepper = createStepper($("one-controls"), (step) => { oneExtra += step; onePeek.render(); });
+    const onePeek = peekStepper($("one-peek"), (xv) => {
+      oneRowStepper.show(plural(oneRows, "row"), oneRows, 1, 5);
+      oneExtraStepper.show(`x + ${oneExtra}`, oneExtra, 0, 5);
+      drawTiles($("one-tiles"), ones(oneRows), ["x", ...ones(oneExtra)], xv);
+      $("one-equation").innerHTML = `${oneRows}(${plusOnes(oneExtra)}) = ${poly(0, oneRows, oneRows * oneExtra)}`;
+      $("one-check").textContent = xv
+        ? `${oneRows} × (${xv} + ${oneExtra}) = ${oneRows * (xv + oneExtra)}, and ${oneRows} × ${xv} + ${oneRows * oneExtra} = ${oneRows * xv + oneRows * oneExtra}. They match!`
+        : `${oneRows} x-bars and ${oneRows * oneExtra} small squares, whatever x is.`;
+    });
+    onePeek.render();
+
+    // 2. Spot the mistake: rows × (x + extra)
+    const problems = [[4, 3], [2, 5], [3, 1], [5, 2]];
+    let problemIndex = 0;
+    function showProblem() {
+      const [r, b] = problems[problemIndex];
+      $("guess-question").innerHTML = `${r}(${plusOnes(b)})`;
+      $("guess-tiles").replaceChildren();
+      say("guess-feedback", "");
+      const right = [r, r * b];
+      // Two classic mistakes: only multiplying the x, or only multiplying the number.
+      const options = shuffle([right, [r, b], [1, r * b]]);
+      createChoices($("guess-choices"), options.map(([bars, n]) => ({ label: poly(0, bars, n), value: `${bars},${n}` })), (guess) => {
+        drawTiles($("guess-tiles"), ones(r), ["x", ...ones(b)], 0);
+        const story = `There are ${r} rows, and each has one x-bar and ${b} small ${b === 1 ? "square" : "squares"}. That is ${r} x-bars and ${r} × ${b} = ${r * b} small squares.`;
+        const correct = guess === right.join(",");
+        say("guess-feedback", correct ? `Yes! ${story}` : `Count the small squares. ${story}`, correct);
+      });
+    }
+    $("guess-next").addEventListener("click", () => { problemIndex = (problemIndex + 1) % problems.length; showProblem(); });
+    showProblem();
+
+    // 3. Two mystery sides: (x + a)(x + b)
+    let a = 2, b = 3;
+    const aStepper = createStepper($("two-controls"), (step) => { a += step; twoPeek.render(); });
+    const bStepper = createStepper($("two-controls"), (step) => { b += step; twoPeek.render(); });
+    const twoPeek = peekStepper($("two-peek"), (xv) => {
+      aStepper.show(`tall: x + ${a}`, a, 0, 5);
+      bStepper.show(`wide: x + ${b}`, b, 0, 5);
+      drawTiles($("two-tiles"), ["x", ...ones(a)], ["x", ...ones(b)], xv);
+      const parts = [`<span class="blue">${X}²</span>`];
+      if (b) parts.push(`<span class="orange">${poly(0, b, 0)}</span>`);
+      if (a) parts.push(`<span class="orange">${poly(0, a, 0)}</span>`);
+      if (a * b) parts.push(String(a * b));
+      $("two-equation").innerHTML = `(${plusOnes(a)})(${plusOnes(b)})<br>= ${parts.join(" + ")}<br>= ${poly(1, a + b, a * b)}`;
+      $("two-check").textContent = xv
+        ? `(${xv} + ${a}) × (${xv} + ${b}) = ${(xv + a) * (xv + b)}, and ${xv * xv} + ${(a + b) * xv} + ${a * b} = ${xv * xv + (a + b) * xv + a * b}. They match!`
+        : "";
+    });
+    twoPeek.render();
+
+    // 4. Rebuild the rectangle from x² + bars·x + squares
+    const targets = [[5, 6], [7, 12], [6, 8], [4, 4], [7, 6]];
+    let targetIndex = 0, ra = 1, rb = 1, misses = 0;
+    const raStepper = createStepper($("build-controls"), (step) => { ra += step; showBuild(); });
+    const rbStepper = createStepper($("build-controls"), (step) => { rb += step; showBuild(); });
+    function showBuild() {
+      raStepper.show(`tall: x + ${ra}`, ra, 0, 6);
+      rbStepper.show(`wide: x + ${rb}`, rb, 0, 6);
+      drawTiles($("build-tiles"), ["x", ...ones(ra)], ["x", ...ones(rb)], 0);
+      $("build-now").innerHTML = `(${plusOnes(ra)})(${plusOnes(rb)}) = ${poly(1, ra + rb, ra * rb)}`;
+      say("build-feedback", "");
+    }
+    function showTarget() {
+      const [bars, squares] = targets[targetIndex];
+      misses = 0;
+      $("build-target").innerHTML = poly(1, bars, squares);
+      $("build-pieces").textContent = `Pieces: 1 big square, ${bars} x-bars and ${squares} small squares.`;
+      showBuild();
+      say("build-feedback", `Puzzle ${targetIndex + 1} of ${targets.length}`);
+    }
+    $("build-check").addEventListener("click", () => {
+      const [bars, squares] = targets[targetIndex];
+      if (ra + rb === bars && ra * rb === squares) {
+        return say("build-feedback", `Yes! ${poly(1, bars, squares)} = (${plusOnes(ra)})(${plusOnes(rb)})`, true);
+      }
+      misses += 1;
+      const hint = misses >= 2 ? ` Hint: find two numbers that multiply to ${squares} and add to ${bars}.` : "";
+      say("build-feedback", `Your rectangle uses ${ra + rb} x-bars and ${ra * rb} small squares. You need ${bars} and ${squares}.${hint}`);
+    });
+    $("build-next").addEventListener("click", () => { targetIndex = (targetIndex + 1) % targets.length; showTarget(); });
+    showTarget();
+  </script>
+</body>
+</html>

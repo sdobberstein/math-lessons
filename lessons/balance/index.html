@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mystery numbers</title>
+  <link rel="stylesheet" href="../../shared/style.css">
+</head>
+<body>
+  <main>
+    <nav class="top"><a href="../../index.html">← All lessons</a></nav>
+    <h1>Mystery numbers</h1>
+    <p>A closed bag of marbles and 5 loose marbles balance 12 marbles on a scale. How many marbles are in the bag? Can you find out without opening it?</p>
+
+    <section class="card">
+      <h2>1. Keep it level</h2>
+      <p>Take marbles off. Your goal: get the <span class="orange">bag</span> alone on its side while the scale stays level. Then you will know what is inside.</p>
+      <div id="level-scale"></div>
+      <div class="controls" id="level-controls"></div>
+      <p class="big" id="level-equation" aria-live="polite"></p>
+      <p class="feedback" id="level-feedback" aria-live="polite"></p>
+      <p><strong>Try this:</strong> add 3 marbles to both sides. Does it stay level? Why?</p>
+    </section>
+
+    <section class="card">
+      <h2>2. What's in the bag?</h2>
+      <div id="guess-scale"></div>
+      <p class="big" id="guess-equation"></p>
+      <p>Guess first, then open the bag.</p>
+      <div class="controls" id="guess-choices"></div>
+      <p class="feedback" id="guess-feedback" aria-live="polite"></p>
+      <div class="controls"><button type="button" id="guess-next">Try another</button></div>
+    </section>
+
+    <section class="card">
+      <h2>3. Lots of bags</h2>
+      <p>Every bag holds the same number of marbles. First get the bags alone. Then share the other side equally among the bags.</p>
+      <div id="many-scale"></div>
+      <p class="big" id="many-equation" aria-live="polite"></p>
+      <p class="feedback" id="many-short"></p>
+      <div class="controls">
+        <button type="button" id="many-take">Take 1 marble off both sides</button>
+        <button type="button" id="many-split">Share among the bags</button>
+      </div>
+      <div class="plates" id="many-plates"></div>
+      <p class="feedback" id="many-feedback" aria-live="polite"></p>
+      <div class="controls">
+        <button type="button" id="many-reset">Start over</button>
+        <button type="button" id="many-next">Next puzzle</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>4. Challenge: bags on both sides</h2>
+      <p>Now there are bags on both sides. You may take the same thing off both sides. Can you find what one bag holds?</p>
+      <div id="both-scale"></div>
+      <p class="big" id="both-equation" aria-live="polite"></p>
+      <div class="controls">
+        <button type="button" id="both-bag">Take 1 bag off both sides</button>
+        <button type="button" id="both-marble">Take 1 marble off both sides</button>
+        <button type="button" id="both-split">Share among the bags</button>
+      </div>
+      <div class="plates" id="both-plates"></div>
+      <p class="feedback" id="both-feedback" aria-live="polite"></p>
+      <div class="controls">
+        <button type="button" id="both-reset">Start over</button>
+        <button type="button" id="both-next">Next puzzle</button>
+      </div>
+      <p><strong>Wonder:</strong> does it matter whether you take off bags or marbles first?</p>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>Go deeper (older kids and grown-ups)</summary>
+        <p><strong>Equations:</strong> a level scale is an <em>equation</em>. Write <em>x</em> for one bag, and "3 bags and 2 marbles balance 14" becomes <em>3x + 2 = 14</em>.</p>
+        <p><strong>Solving:</strong> every move you made keeps both sides equal. Take 2 from both sides: <em>3x = 12</em>. Share both sides by 3: <em>x = 4</em>. That is all solving an equation is.</p>
+        <p><strong>Check your answer:</strong> put the number back in. 3 × 4 + 2 = 14, so x = 4 is right.</p>
+        <p><strong>Bags on both sides:</strong> <em>2x + 3 = x + 7</em>. Taking a bag off both sides gives <em>x + 3 = 7</em>.</p>
+        <p><strong>Puzzle:</strong> what if 3 bags balance 2 marbles? What would one bag hold?</p>
+      </details>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>Tips for the helper</summary>
+        <p>A coat hanger with two cups makes a real balance. Hide coins in an envelope and play "what's inside?" The big idea is "whatever you do to one side, do to the other." Let the scale tip when it's forgotten instead of correcting it.</p>
+      </details>
+    </section>
+
+    <nav class="card" id="lesson-nav" aria-label="Connected lessons"></nav>
+  </main>
+
+  <script src="../../shared/lessons.js"></script>
+  <script src="../../shared/ui.js"></script>
+  <script>
+    lessonNav("balance");
+
+    const NS = "http://www.w3.org/2000/svg";
+    function svgEl(name, attrs = {}) {
+      const el = document.createElementNS(NS, name);
+      for (const [key, value] of Object.entries(attrs)) el.setAttribute(key, value);
+      return el;
+    }
+
+    // Words for one side: "2 bags + 3", "bag", "12", or "nothing".
+    function side({ bags, marbles }) {
+      const parts = [];
+      if (bags) parts.push(bags === 1 ? "bag" : `${bags} bags`);
+      if (marbles || !bags) parts.push(String(marbles));
+      return parts.join(" + ");
+    }
+    // The same side written with x for one bag: "2x + 3".
+    function short({ bags, marbles }) {
+      const parts = [];
+      const x = '<i class="var">x</i>';
+      if (bags) parts.push(bags === 1 ? x : `${bags}${x}`);
+      if (marbles || !bags) parts.push(String(marbles));
+      return parts.join(" + ");
+    }
+
+    /*
+     * A balance scale. scale.draw(left, right, value, open) where left and right are
+     * { bags, marbles } and value is what each bag secretly holds. open = show it.
+     * The scale tips toward the heavier side.
+     */
+    function createScale(host) {
+      const svg = svgEl("svg", { viewBox: "0 40 400 200", class: "scale", role: "img" });
+      svg.append(svgEl("path", { class: "stand", d: "M 200 60 L 176 232 H 224 Z" }));
+      const pans = [70, 330].map((cx) => {
+        const pan = svgEl("g", { class: "pan" });
+        const items = svgEl("g");
+        pan.append(
+          svgEl("line", { class: "string", x1: cx, y1: 60, x2: cx - 66, y2: 196 }),
+          svgEl("line", { class: "string", x1: cx, y1: 60, x2: cx + 66, y2: 196 }),
+          items,
+          svgEl("line", { class: "tray", x1: cx - 68, y1: 198, x2: cx + 68, y2: 198 })
+        );
+        svg.append(pan);
+        return { cx, pan, items };
+      });
+      const beam = svgEl("g", { class: "beam" });
+      beam.append(svgEl("line", { x1: 70, y1: 60, x2: 330, y2: 60 }));
+      svg.append(beam, svgEl("circle", { class: "pivot", cx: 200, cy: 60, r: 7 }));
+      host.append(svg);
+
+      function fill({ cx, items }, { bags, marbles }, value, open) {
+        const parts = [];
+        for (let i = 0; i < bags; i++) {
+          const x = cx + ((i % 4) - 1.5) * 32, y = 164 - Math.floor(i / 4) * 34;
+          const label = svgEl("text", { class: "bag-label", x, y: y + 21 });
+          label.textContent = open ? value : "?";
+          parts.push(svgEl("rect", { class: "bag", x: x - 13, y: y + 3, width: 26, height: 30, rx: 8 }), svgEl("rect", { class: "bag", x: x - 5, y, width: 10, height: 6, rx: 2 }), label);
+        }
+        const base = 196 - Math.ceil(bags / 4) * 34;
+        for (let i = 0; i < marbles; i++) {
+          parts.push(svgEl("circle", { class: "marble", cx: cx + ((i % 7) - 3) * 17, cy: base - 9 - Math.floor(i / 7) * 18, r: 8 }));
+        }
+        items.replaceChildren(...parts);
+      }
+
+      return {
+        draw(left, right, value, open = false) {
+          fill(pans[0], left, value, open);
+          fill(pans[1], right, value, open);
+          const diff = (right.bags - left.bags) * value + right.marbles - left.marbles;
+          const angle = diff === 0 ? 0 : Math.sign(diff) * Math.min(10, 3 + Math.abs(diff));
+          const drop = 130 * Math.sin((angle * Math.PI) / 180);
+          beam.style.transform = `rotate(${angle}deg)`;
+          pans[0].pan.style.transform = `translate(0px, ${-drop}px)`;
+          pans[1].pan.style.transform = `translate(0px, ${drop}px)`;
+          const tilt = diff === 0 ? "level" : diff > 0 ? "tipped down on the right" : "tipped down on the left";
+          svg.setAttribute("aria-label", `Left: ${side(left)}. Right: ${side(right)}. The scale is ${tilt}.`);
+          return diff;
+        }
+      };
+    }
+
+    // One plate per bag, each showing its share.
+    function plates(host, count, each) {
+      host.replaceChildren(...Array.from({ length: count }, (_, i) => {
+        const plate = document.createElement("div");
+        plate.className = "plate";
+        plate.setAttribute("role", "img");
+        plate.setAttribute("aria-label", `Bag ${i + 1}: ${plural(each, "marble")}`);
+        for (let k = 0; k < each; k++) {
+          const dot = document.createElement("span");
+          dot.className = "dot";
+          plate.appendChild(dot);
+        }
+        return plate;
+      }));
+    }
+
+    // 1. Keep it level
+    const levelValue = 7;
+    let leftMarbles = 5, rightMarbles = 12;
+    const levelScale = createScale($("level-scale"));
+    const leftStepper = createStepper($("level-controls"), (step) => { leftMarbles += step; showLevel(); });
+    const rightStepper = createStepper($("level-controls"), (step) => { rightMarbles += step; showLevel(); });
+    function showLevel() {
+      leftStepper.show(`${leftMarbles} on the left`, leftMarbles, 0, 10);
+      rightStepper.show(`${rightMarbles} on the right`, rightMarbles, 0, 20);
+      const left = { bags: 1, marbles: leftMarbles }, right = { bags: 0, marbles: rightMarbles };
+      const solved = leftMarbles === 0 && rightMarbles === levelValue;
+      const diff = levelScale.draw(left, right, levelValue, solved);
+      $("level-equation").textContent = `${side(left)} ${diff ? "≠" : "="} ${side(right)}`;
+      if (diff) say("level-feedback", `Tipped! The ${diff > 0 ? "right" : "left"} side is heavier. Can you make it level again?`);
+      else if (solved) say("level-feedback", `The bag is alone and the scale is level, so the bag holds ${levelValue} marbles!`, true);
+      else say("level-feedback", "Level. The bag isn't alone yet.");
+    }
+    showLevel();
+
+    // 2. What's in the bag? Each puzzle is bag + a = b.
+    const guesses = [[3, 10], [6, 15], [9, 11], [4, 4]];
+    let guessIndex = 0;
+    const guessScale = createScale($("guess-scale"));
+    function showGuess() {
+      const [a, b] = guesses[guessIndex];
+      const left = { bags: 1, marbles: a }, right = { bags: 0, marbles: b };
+      guessScale.draw(left, right, b - a);
+      $("guess-equation").textContent = `${side(left)} = ${side(right)}`;
+      say("guess-feedback", "");
+      // Tempting mistakes: adding instead of taking away, or the whole other side.
+      const options = shuffle([b - a, b + a, b]);
+      createChoices($("guess-choices"), options.map((n) => ({ label: plural(n, "marble"), value: n })), (guess) => {
+        guessScale.draw(left, right, b - a, true);
+        const story = `Take ${a} off both sides: bag = ${b} − ${a} = ${b - a}.${b === a ? " The bag is empty!" : ""}`;
+        say("guess-feedback", guess === b - a ? `Yes! ${story}` : `Not quite. ${story}`, guess === b - a);
+      });
+    }
+    $("guess-next").addEventListener("click", () => { guessIndex = (guessIndex + 1) % guesses.length; showGuess(); });
+    showGuess();
+
+    // 3. Lots of bags. Each puzzle is [bags, marbles per bag, loose marbles].
+    const manyPuzzles = [[3, 4, 2], [2, 6, 3], [4, 3, 1], [5, 2, 0]];
+    let manyIndex = 0, many;
+    const manyScale = createScale($("many-scale"));
+    function drawMany(open = false) {
+      const [bags, value] = manyPuzzles[manyIndex];
+      const left = { bags, marbles: many.left }, right = { bags: 0, marbles: many.right };
+      manyScale.draw(left, right, value, open);
+      $("many-equation").textContent = `${side(left)} = ${side(right)}`;
+      $("many-short").innerHTML = `Short way to write it: ${short(left)} = ${short(right)}, where <i class="var">x</i> is one bag.`;
+      $("many-take").disabled = many.left === 0 || open;
+      $("many-split").disabled = open;
+    }
+    function startMany() {
+      const [bags, value, loose] = manyPuzzles[manyIndex];
+      many = { left: loose, right: bags * value + loose };
+      $("many-plates").replaceChildren();
+      say("many-feedback", `Puzzle ${manyIndex + 1} of ${manyPuzzles.length}`);
+      drawMany();
+    }
+    $("many-take").addEventListener("click", () => {
+      many.left -= 1;
+      many.right -= 1;
+      drawMany();
+      say("many-feedback", many.left ? "Still level. Keep going." : "The bags are alone. Now share!");
+    });
+    $("many-split").addEventListener("click", () => {
+      const [bags, value] = manyPuzzles[manyIndex];
+      if (many.left) return say("many-feedback", "The loose marbles on the left are in the way. Take them off first.");
+      plates($("many-plates"), bags, value);
+      drawMany(true);
+      say("many-feedback", `${many.right} shared among ${bags} bags is ${value} each. One bag holds ${value}, so <i class="var">x</i> = ${value}.`, true);
+    });
+    $("many-reset").addEventListener("click", startMany);
+    $("many-next").addEventListener("click", () => { manyIndex = (manyIndex + 1) % manyPuzzles.length; startMany(); });
+    startMany();
+
+    // 4. Bags on both sides. Each puzzle is [left bags, left marbles, right bags, right marbles, value].
+    const bothPuzzles = [[2, 3, 1, 7, 4], [3, 1, 1, 9, 4], [4, 2, 2, 8, 3], [1, 9, 3, 1, 4]];
+    let bothIndex = 0, both;
+    const bothScale = createScale($("both-scale"));
+    function drawBoth(open = false) {
+      const value = bothPuzzles[bothIndex][4];
+      bothScale.draw(both.left, both.right, value, open);
+      $("both-equation").textContent = `${side(both.left)} = ${side(both.right)}`;
+      $("both-bag").disabled = open || !both.left.bags || !both.right.bags;
+      $("both-marble").disabled = open || !both.left.marbles || !both.right.marbles;
+      $("both-split").disabled = open;
+    }
+    function startBoth() {
+      const [lb, lm, rb, rm] = bothPuzzles[bothIndex];
+      both = { left: { bags: lb, marbles: lm }, right: { bags: rb, marbles: rm } };
+      $("both-plates").replaceChildren();
+      say("both-feedback", `Puzzle ${bothIndex + 1} of ${bothPuzzles.length}`);
+      drawBoth();
+    }
+    function takeBoth(kind) {
+      both.left[kind] -= 1;
+      both.right[kind] -= 1;
+      drawBoth();
+      say("both-feedback", "Still level.");
+    }
+    $("both-bag").addEventListener("click", () => takeBoth("bags"));
+    $("both-marble").addEventListener("click", () => takeBoth("marbles"));
+    $("both-split").addEventListener("click", () => {
+      const value = bothPuzzles[bothIndex][4];
+      // Ready when one side is only bags and the other is only marbles.
+      const [bagSide, marbleSide] = both.left.marbles === 0 ? [both.left, both.right] : [both.right, both.left];
+      if (bagSide.marbles || !bagSide.bags || marbleSide.bags) {
+        return say("both-feedback", "Get all the bags on one side and all the loose marbles on the other first.");
+      }
+      plates($("both-plates"), bagSide.bags, value);
+      drawBoth(true);
+      say("both-feedback", `${marbleSide.marbles} shared among ${plural(bagSide.bags, "bag")} is ${value} each. One bag holds ${value}!`, true);
+    });
+    $("both-reset").addEventListener("click", startBoth);
+    $("both-next").addEventListener("click", () => { bothIndex = (bothIndex + 1) % bothPuzzles.length; startBoth(); });
+    startBoth();
+  </script>
+</body>
+</html>

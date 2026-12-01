@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Growing patterns</title>
+  <link rel="stylesheet" href="../../shared/style.css">
+</head>
+<body>
+  <main>
+    <nav class="top"><a href="../../index.html">← All lessons</a></nav>
+    <h1>Growing patterns</h1>
+    <p>One table seats 4 people. Push 2 tables together and 6 people fit. 3 tables seat 8. How many people fit at 100 tables? Can you tell without drawing them all?</p>
+
+    <section class="card">
+      <h2>1. Push the tables together</h2>
+      <p>The <span class="blue">squares</span> are tables. The <span class="orange">circles</span> are chairs. Add tables and count the chairs.</p>
+      <div class="patterns" id="tables-picture"></div>
+      <div class="controls" id="tables-controls"></div>
+      <p class="big" id="tables-count" aria-live="polite"></p>
+      <p class="feedback" id="tables-list"></p>
+      <p><strong>Try this:</strong> how many chairs does each new table add? Why not 4?</p>
+    </section>
+
+    <section class="card">
+      <h2>2. Jump ahead</h2>
+      <p>Here are the first three steps of a pattern. Tiles with a dot are new in that step.</p>
+      <div class="patterns" id="jump-steps"></div>
+      <p class="big" id="jump-question"></p>
+      <p>Guess first!</p>
+      <div class="controls" id="jump-choices"></div>
+      <div class="patterns" id="jump-answer"></div>
+      <p class="feedback" id="jump-feedback" aria-live="polite"></p>
+      <div class="controls"><button type="button" id="jump-next">Try another pattern</button></div>
+    </section>
+
+    <section class="card">
+      <h2>3. Build a rule</h2>
+      <p>A rule tells you the count for <em>any</em> step. We call the step number <strong>n</strong>. Set the two numbers until your rule matches every step.</p>
+      <div class="controls" id="rule-patterns"></div>
+      <div class="patterns" id="rule-steps"></div>
+      <div class="controls" id="rule-controls"></div>
+      <p class="big" id="rule-text" aria-live="polite"></p>
+      <table class="rule-table" id="rule-table"></table>
+      <p class="feedback" id="rule-feedback" aria-live="polite"></p>
+    </section>
+
+    <section class="card">
+      <h2>4. Challenge: run it backwards</h2>
+      <p class="big" id="back-question"></p>
+      <div class="patterns" id="back-steps"></div>
+      <div class="controls" id="back-controls"></div>
+      <div class="controls">
+        <button type="button" id="back-check">Check</button>
+        <button type="button" id="back-next">Next puzzle</button>
+      </div>
+      <p class="feedback" id="back-feedback" aria-live="polite"></p>
+      <p><strong>Wonder:</strong> instead of guessing, can you undo the rule one step at a time?</p>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>Go deeper (older kids and grown-ups)</summary>
+        <p><strong>Variables:</strong> the letter <em>n</em> stands for any step number. A rule such as <em>2n + 1</em> (meaning 2 × n + 1) is an <em>expression</em>, and it works for every n at once.</p>
+        <p><strong>Step 0:</strong> the number you add is what step 0 would have. The tables pattern would have 2 chairs with no tables: one at each end.</p>
+        <p><strong>Straight lines:</strong> plot step against count and the dots line up in a straight line. The amount added each step is the line's <em>slope</em>. Patterns like these are called <em>linear</em>.</p>
+        <p><strong>Running it backwards</strong> is solving an equation: 4n + 1 = 61. Take away 1, then share by 4. The Mystery numbers lesson does exactly this with a balance.</p>
+        <p><strong>Puzzle:</strong> squares of tiles go 1, 4, 9, 16. Does each step add the same amount? What does it add instead?</p>
+      </details>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>Tips for the helper</summary>
+        <p>Build the patterns with blocks and ask "How do you see it growing?" Different children see different rules. For the tables, 2 × n + 2 and 2 × (n + 1) are both right, and comparing them is great algebra. A common mistake is to think step 10 is 10 times step 1, so have them check with a drawing.</p>
+      </details>
+    </section>
+
+    <nav class="card" id="lesson-nav" aria-label="Connected lessons"></nav>
+  </main>
+
+  <script src="../../shared/lessons.js"></script>
+  <script src="../../shared/ui.js"></script>
+  <script>
+    lessonNav("patterns");
+
+    const NS = "http://www.w3.org/2000/svg";
+    const show = (n) => (n < 0 ? `−${-n}` : String(n));
+
+    // Each pattern lists its pieces for step n as [x, y, kind]. count(n) = add × n + plus.
+    const patterns = {
+      tables: {
+        name: "Tables", noun: "chair", add: 2, plus: 2,
+        pieces(n) {
+          const list = [[-1, 1, "chair"], [n, 1, "chair"]];
+          for (let i = 0; i < n; i++) list.push([i, 1, "table"], [i, 0, "chair"], [i, 2, "chair"]);
+          return list;
+        }
+      },
+      train: {
+        name: "Train", noun: "tile", add: 2, plus: 1,
+        pieces(n) {
+          const list = [[0, 0, "tile"]];
+          for (let i = 0; i < n; i++) list.push([i, 1, "tile"], [i, 2, "tile"]);
+          return list;
+        }
+      },
+      cross: {
+        name: "Cross", noun: "tile", add: 4, plus: 1,
+        pieces(n) {
+          const list = [[0, 0, "tile"]];
+          for (let k = 1; k <= n; k++) list.push([k, 0, "tile"], [-k, 0, "tile"], [0, k, "tile"], [0, -k, "tile"]);
+          return list;
+        }
+      },
+      corner: {
+        name: "Corner", noun: "tile", add: 2, plus: -1,
+        pieces(n) {
+          const list = [[0, 0, "tile"]];
+          for (let k = 1; k < n; k++) list.push([0, -k, "tile"], [k, 0, "tile"]);
+          return list;
+        }
+      }
+    };
+    const count = (p, n) => p.add * n + p.plus;
+    const things = (p, n) => plural(count(p, n), p.noun);
+
+    // A picture of step n. Tiles that are new since step n − 1 are orange with a dot.
+    function drawStep(p, n, unit = 19) {
+      const pieces = p.pieces(n);
+      const before = new Set(n > 1 ? p.pieces(n - 1).map(([x, y]) => `${x},${y}`) : []);
+      const xs = pieces.map(([x]) => x), ys = pieces.map(([, y]) => y);
+      const minX = Math.min(...xs), minY = Math.min(...ys);
+      const cols = Math.max(...xs) - minX + 1, rows = Math.max(...ys) - minY + 1;
+      const svg = document.createElementNS(NS, "svg");
+      svg.setAttribute("viewBox", `0 0 ${cols * 10} ${rows * 10}`);
+      svg.setAttribute("width", cols * unit);
+      svg.setAttribute("class", "shape");
+      svg.setAttribute("role", "img");
+      svg.setAttribute("aria-label", `Step ${n}: ${things(p, n)}`);
+      for (const [x, y, kind] of pieces) {
+        const cx = (x - minX) * 10, cy = (y - minY) * 10;
+        if (kind === "chair") {
+          const chair = document.createElementNS(NS, "circle");
+          chair.setAttribute("class", "chair");
+          chair.setAttribute("cx", cx + 5);
+          chair.setAttribute("cy", cy + 5);
+          chair.setAttribute("r", 3.6);
+          svg.appendChild(chair);
+          continue;
+        }
+        const fresh = kind === "tile" && n > 1 && !before.has(`${x},${y}`);
+        const tile = document.createElementNS(NS, "rect");
+        tile.setAttribute("class", fresh ? "tile new" : "tile");
+        tile.setAttribute("x", cx + 0.6);
+        tile.setAttribute("y", cy + 0.6);
+        tile.setAttribute("width", 8.8);
+        tile.setAttribute("height", 8.8);
+        tile.setAttribute("rx", 1.5);
+        svg.appendChild(tile);
+        if (fresh) {
+          const mark = document.createElementNS(NS, "circle");
+          mark.setAttribute("class", "mark");
+          mark.setAttribute("cx", cx + 5);
+          mark.setAttribute("cy", cy + 5);
+          mark.setAttribute("r", 1.6);
+          svg.appendChild(mark);
+        }
+      }
+      return svg;
+    }
+    function figure(p, n, unit) {
+      const fig = document.createElement("figure");
+      const caption = document.createElement("figcaption");
+      caption.textContent = `Step ${n}: ${things(p, n)}`;
+      fig.append(drawStep(p, n, unit), caption);
+      return fig;
+    }
+    const firstThree = (p, unit) => [1, 2, 3].map((n) => figure(p, n, unit));
+
+    // 1. Push the tables together
+    let tables = 3;
+    const tablesStepper = createStepper($("tables-controls"), (step) => { tables += step; showTables(); });
+    function showTables() {
+      const p = patterns.tables;
+      tablesStepper.show(plural(tables, "table"), tables, 1, 10);
+      $("tables-picture").replaceChildren(drawStep(p, tables, 26));
+      $("tables-count").textContent = `${plural(tables, "table")}, ${things(p, tables)}`;
+      $("tables-list").textContent = `Chairs so far: ${Array.from({ length: tables }, (_, i) => count(p, i + 1)).join(", ")}`;
+    }
+    showTables();
+
+    // 2. Jump ahead
+    const jumps = ["train", "cross", "corner"];
+    let jumpIndex = 0;
+    function showJump() {
+      const p = patterns[jumps[jumpIndex]];
+      $("jump-steps").replaceChildren(...firstThree(p));
+      $("jump-answer").replaceChildren();
+      $("jump-question").textContent = "How many tiles in step 10?";
+      say("jump-feedback", "");
+      const answer = count(p, 10);
+      // Two tempting mistakes: "10 times step 1", and one step too many.
+      const options = shuffle([answer, 10 * count(p, 1), answer + p.add]);
+      createChoices($("jump-choices"), options, (guess) => {
+        $("jump-answer").replaceChildren(figure(p, 10, 9));
+        const story = `Each step adds ${p.add}. Step 10 is 9 steps after step 1: ${count(p, 1)} + 9 × ${p.add} = ${answer}.`;
+        say("jump-feedback", guess === answer ? `Yes! ${story}` : `Count the new tiles in each step. ${story}`, guess === answer);
+      });
+    }
+    $("jump-next").addEventListener("click", () => { jumpIndex = (jumpIndex + 1) % jumps.length; showJump(); });
+    showJump();
+
+    // 3. Build a rule: count = times × n + plus
+    let rulePattern = "tables", times = 1, plusBy = 0;
+    const timesStepper = createStepper($("rule-controls"), (step) => { times += step; showRule(); });
+    const plusStepper = createStepper($("rule-controls"), (step) => { plusBy += step; showRule(); });
+    const ruleText = (a, b, noun) => `${noun}s = ${a} × n ${b < 0 ? "−" : "+"} ${Math.abs(b)}`;
+    function showRule() {
+      const p = patterns[rulePattern];
+      timesStepper.show(`grows by ${times}`, times, 0, 6);
+      plusStepper.show(plusBy < 0 ? `then − ${-plusBy}` : `then + ${plusBy}`, plusBy, -3, 6);
+      $("rule-steps").replaceChildren(...firstThree(p));
+      $("rule-text").textContent = ruleText(times, plusBy, p.noun);
+      const rows = [1, 2, 3, 4, 5].map((n) => {
+        const real = count(p, n), guess = times * n + plusBy;
+        return `<tr><td>${n}</td><td>${real}</td><td>${times} × ${n} ${plusBy < 0 ? "−" : "+"} ${Math.abs(plusBy)} = ${show(guess)}</td><td>${real === guess ? "✓ match" : "✗"}</td></tr>`;
+      });
+      $("rule-table").innerHTML = `<tr><th>Step n</th><th>Real count</th><th>Your rule</th><th></th></tr>${rows.join("")}`;
+      const works = times === p.add && plusBy === p.plus;
+      say("rule-feedback", works
+        ? `Your rule works for every step! Step 100 has ${p.add} × 100 ${p.plus < 0 ? "−" : "+"} ${Math.abs(p.plus)} = ${count(p, 100)} ${p.noun}s.`
+        : times === p.add ? "The growing part is right! Now fix the other number. What would step 0 have?"
+        : `Hint: how many ${p.noun}s does each step add?`, works);
+    }
+    createChoices($("rule-patterns"), Object.keys(patterns).map((id) => ({ label: patterns[id].name, value: id })),
+      (id) => { rulePattern = id; showRule(); }, rulePattern);
+    showRule();
+
+    // 4. Run it backwards
+    const backs = [["cross", 61], ["tables", 42], ["train", 35], ["corner", 29]];
+    let backIndex = 0, backStep = 5, tries = 0;
+    const backStepper = createStepper($("back-controls"), (step) => { backStep += step; backStepper.show(`step ${backStep}`, backStep, 1, 30); say("back-feedback", ""); });
+    function showBack() {
+      const [id, target] = backs[backIndex];
+      const p = patterns[id];
+      tries = 0;
+      $("back-question").textContent = `Which step of the ${p.name.toLowerCase()} pattern has exactly ${target} ${p.noun}s?`;
+      $("back-steps").replaceChildren(...firstThree(p));
+      backStepper.show(`step ${backStep}`, backStep, 1, 30);
+      say("back-feedback", `Puzzle ${backIndex + 1} of ${backs.length}`);
+    }
+    $("back-check").addEventListener("click", () => {
+      const [id, target] = backs[backIndex];
+      const p = patterns[id];
+      const have = count(p, backStep);
+      if (have === target) return say("back-feedback", `Yes! Step ${backStep} has ${target} ${p.noun}s.`, true);
+      tries += 1;
+      const undo = tries >= 3
+        ? ` Try undoing the rule: ${target} ${p.plus < 0 ? "add" : "take away"} ${Math.abs(p.plus)} is ${target - p.plus}. Then share that into groups of ${p.add}.`
+        : "";
+      say("back-feedback", `Step ${backStep} has ${have}. That is too ${have < target ? "few" : "many"}.${undo}`);
+    });
+    $("back-next").addEventListener("click", () => { backIndex = (backIndex + 1) % backs.length; showBack(); });
+    showBack();
+  </script>
+</body>
+</html>
