@@ -44,12 +44,14 @@
 
     <section class="card">
       <h2>4. Challenge: many ways to make it</h2>
-      <p>Pick a number. Build it with sticks and little squares in as many different ways as you can.</p>
+      <p>Pick a number. Break sticks into little squares, or trade them back, to find every way to build it.</p>
       <div class="controls" id="targets"></div>
       <div class="blocks" id="ways-blocks"></div>
-      <div class="controls" id="ways-controls"></div>
+      <div class="controls">
+        <button type="button" id="ways-break">Break 1 ten into ones</button>
+        <button type="button" id="ways-trade">Trade 10 ones for 1 ten</button>
+      </div>
       <p class="big" id="ways-equation"></p>
-      <div class="controls"><button type="button" id="ways-check">Check my blocks</button></div>
       <p class="feedback" id="ways-feedback" aria-live="polite"></p>
       <p><strong>Wonder:</strong> how many ways would 90 have?</p>
     </section>
@@ -161,37 +163,31 @@
     $("trade").addEventListener("click", () => exchange(1));
     $("untrade").addEventListener("click", () => exchange(-1));
 
-    // 4. Many ways
-    let target = 34;
+    // 4. Many ways. Every arrangement shown makes the target, so each new one counts.
+    let target = 34, tens = 3;
     const found = {}; // target -> set of ten counts found
-    const ways = placeControls($("ways-controls"), [
-      { word: "ten", start: 0, max: 9 },
-      { word: "one", start: 0, max: 60 }
-    ], (t, o) => {
-      drawBlocks($("ways-blocks"), 0, t, o);
-      $("ways-equation").textContent = `${t * 10} + ${o} = ${t * 10 + o}`;
-      say("ways-feedback", "");
-    });
     function progress() {
-      const have = [...(found[target] || [])].sort((a, b) => b - a);
+      const have = [...found[target]].sort((a, b) => b - a);
       const total = Math.floor(target / 10) + 1;
       const list = have.map((t) => `${plural(t, "ten")} + ${plural(target - t * 10, "one")}`).join("; ");
       const head = have.length === total ? `You found all of them for ${target}!` : `Found ${have.length} of ${total} for ${target}.`;
-      return list ? `${head} ${list}` : head;
+      return `${head} ${list}`;
     }
-    $("ways-check").addEventListener("click", () => {
-      const [t, o] = ways.counts;
-      const value = t * 10 + o;
-      if (value !== target) {
-        return say("ways-feedback", `That makes ${value}. You need ${value < target ? target - value + " more" : value - target + " fewer"}.`);
-      }
+    function showWays() {
+      const ones = target - tens * 10;
       const set = (found[target] ||= new Set());
-      const repeat = set.has(t);
-      set.add(t);
-      say("ways-feedback", repeat ? `You already have that one. ${progress()}` : progress(), true);
-    });
-    createChoices($("targets"), [23, 34, 52], (n) => { target = n; say("ways-feedback", progress()); }, target);
-    say("ways-feedback", progress());
+      const fresh = !set.has(tens);
+      set.add(tens);
+      drawBlocks($("ways-blocks"), 0, tens, ones);
+      $("ways-equation").textContent = `${tens * 10} + ${ones} = ${target}`;
+      $("ways-break").disabled = tens === 0;
+      $("ways-trade").disabled = ones < 10;
+      say("ways-feedback", progress(), fresh && set.size > 1);
+    }
+    $("ways-break").addEventListener("click", () => { tens -= 1; showWays(); });
+    $("ways-trade").addEventListener("click", () => { tens += 1; showWays(); });
+    createChoices($("targets"), [23, 34, 52], (n) => { target = n; tens = Math.floor(n / 10); showWays(); }, target);
+    showWays();
   </script>
 </body>
 </html>

@@ -23,22 +23,23 @@ window.createStepper = function (host, onStep) {
       output.textContent = text;
       less.disabled = value <= min;
       more.disabled = value >= max;
-      less.setAttribute("aria-label", `Fewer than ${text}`);
-      more.setAttribute("aria-label", `More than ${text}`);
+      less.setAttribute("aria-label", `Less (now ${text})`);
+      more.setAttribute("aria-label", `More (now ${text})`);
     }
   };
 };
 
 /*
  * A row of buttons where one can be picked. Replaces whatever is in the host.
- * options are values, or { label, value }. Calls onPick(value).
+ * options are values, or { label, value } where label may hold HTML (such as frac()).
+ * Calls onPick(value).
  */
 window.createChoices = function (host, options, onPick, selected) {
   const buttons = options.map((option) => {
     const { label, value } = typeof option === "object" ? option : { label: option, value: option };
     const button = document.createElement("button");
     button.type = "button";
-    button.textContent = label;
+    button.innerHTML = label;
     button.setAttribute("aria-pressed", String(value === selected));
     button.addEventListener("click", () => {
       buttons.forEach((other) => other.setAttribute("aria-pressed", String(other === button)));
@@ -49,9 +50,19 @@ window.createChoices = function (host, options, onPick, selected) {
   host.replaceChildren(...buttons);
 };
 
-/* Shows a message under an activity. good = true turns it green. */
+/* A shuffled copy of a list, so the right answer isn't always in the same spot. */
+window.shuffle = function (list) {
+  const copy = [...list];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+};
+
+/* Shows a message under an activity. The message may hold HTML such as frac(). good = true turns it green. */
 window.say = function (id, message, good = false) {
-  $(id).textContent = message;
+  $(id).innerHTML = message;
   $(id).classList.toggle("good", good);
 };
 

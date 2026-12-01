@@ -14,7 +14,7 @@
 
     <section class="card">
       <h2>1. Inside and around</h2>
-      <p><strong>Area</strong> counts the tiles inside. <strong>Perimeter</strong> counts the tile edges around the outside. Drag to change the rectangle.</p>
+      <p><strong>Area</strong> counts the tiles inside. <strong>Perimeter</strong> counts the pieces of fence around the outside, from post to post. Drag to change the rectangle.</p>
       <div id="build-grid"></div>
       <div class="controls" id="build-controls"></div>
       <p class="big" id="build-area" aria-live="polite"></p>
@@ -78,15 +78,33 @@
   <script>
     lessonNav("area-perimeter");
 
-    // Draws the "fence" around a shape, as an outline over a grid.
+    // Draws the "fence" around a shape over a grid: an outline with a post between
+    // every piece, so the pieces can be counted.
     function fence(host) {
-      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      const NS = "http://www.w3.org/2000/svg";
+      const svg = host.querySelector("svg");
+      const path = document.createElementNS(NS, "path");
       path.setAttribute("class", "fence");
-      host.querySelector("svg").appendChild(path);
+      const posts = document.createElementNS(NS, "g");
+      posts.setAttribute("class", "posts");
+      svg.append(path, posts);
       // bite = side of the square missing from the bottom-right corner
       return (rows, cols, bite = 0) => {
-        const w = cols * 10, h = rows * 10, b = bite * 10;
-        path.setAttribute("d", `M 0 0 H ${w} V ${h - b} H ${w - b} V ${h} H 0 Z`);
+        const corners = [[0, 0], [cols, 0], [cols, rows - bite], [cols - bite, rows - bite], [cols - bite, rows], [0, rows], [0, 0]];
+        path.setAttribute("d", "M " + corners.map(([x, y]) => `${x * 10} ${y * 10}`).join(" L ") + " Z");
+        const dots = [];
+        corners.slice(1).forEach(([x, y], i) => {
+          const [fromX, fromY] = corners[i];
+          const steps = Math.abs(x - fromX) + Math.abs(y - fromY);
+          for (let k = 0; k < steps; k++) {
+            const post = document.createElementNS(NS, "circle");
+            post.setAttribute("cx", (fromX + Math.sign(x - fromX) * k) * 10);
+            post.setAttribute("cy", (fromY + Math.sign(y - fromY) * k) * 10);
+            post.setAttribute("r", 1.6);
+            dots.push(post);
+          }
+        });
+        posts.replaceChildren(...dots);
       };
     }
 
@@ -184,7 +202,7 @@
     $("pen-check").addEventListener("click", () => {
       const length = 2 * (pen.rows + pen.cols);
       if (length !== target) {
-        return say("pen-feedback", `That uses ${length} fence. You need ${length < target ? target - length + " more" : length - target + " less"}.`);
+        return say("pen-feedback", `That uses ${plural(length, "piece")} of fence. You need ${length < target ? target - length + " more" : length - target + " fewer"}.`);
       }
       const set = (found[target] ||= new Set());
       const side = Math.min(pen.rows, pen.cols);

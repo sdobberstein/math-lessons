@@ -131,7 +131,9 @@ nav.top { display: flex; justify-content: space-between; gap: 1rem; }
 /* Two pictures side by side */
 .pair { display: flex; gap: 1rem; justify-content: center; align-items: flex-start; }
 .pair > div { flex: 1; max-width: 13rem; text-align: center; }
-.grid .fence { fill: none; stroke: var(--orange); stroke-width: 1.8; }.frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.15; margin: 0 0.15em; }
+.grid .fence { fill: none; stroke: var(--orange); stroke-width: 1.8; }
+.grid .posts circle { fill: var(--ink); stroke: var(--card); stroke-width: 0.6; }
+.frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.15; margin: 0 0.15em; }
 .frac span:last-child { border-top: 2px solid currentColor; padding: 0 0.2em; }
 
 /* Home page map */

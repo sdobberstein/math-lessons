@@ -26,7 +26,7 @@
       <h2>2. Fill the ten</h2>
       <p class="big" id="ten-question"></p>
       <div class="frames" id="ten-frames"></div>
-      <p>Move orange squares over until the first box is full. How many will stay in the second box? Guess first!</p>
+      <p>Imagine sliding orange squares over until the first box is full. How many will stay in the second box? Guess, then watch them move.</p>
       <div class="controls" id="ten-choices"></div>
       <p class="feedback" id="ten-feedback" aria-live="polite"></p>
       <div class="controls"><button type="button" id="ten-next">Try another</button></div>
@@ -127,7 +127,7 @@
       drawFrames($("ten-frames"), [{ blue: x, orange: 0 }, { blue: 0, orange: y }]);
       say("ten-feedback", "");
       const stay = x + y - 10;
-      createChoices($("ten-choices"), [stay - 1, stay, stay + 1], (guess) => {
+      createChoices($("ten-choices"), shuffle([stay - 1, stay, stay + 1]), (guess) => {
         drawFrames($("ten-frames"), spill(x, y));
         const story = `${x} + ${y} is the same as 10 + ${stay}, which is ${x + y}.`;
         say("ten-feedback", guess === stay ? `Yes! ${story}` : `Count the second box: ${stay} stayed. ${story}`, guess === stay);
@@ -173,7 +173,9 @@
       const total = Math.floor(target / 2) + 1;
       const list = have.map((n) => `${n} + ${target - n}`).join(", ");
       const head = have.length === total ? `You found all of them for ${target}!` : `Found ${have.length} of ${total} for ${target}.`;
-      return list ? `${head} ${list}` : head;
+      // Zero is the pair most people miss.
+      const hint = have.length === total - 1 && !have.includes(0) ? " One left. Is 0 allowed?" : "";
+      return (list ? `${head} ${list}` : head) + hint;
     }
     $("pair-check").addEventListener("click", () => {
       const sum = first + second;

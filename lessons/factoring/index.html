@@ -34,7 +34,7 @@
 
     <section class="card">
       <h2>3. Catch the primes</h2>
-      <p>Cross out the numbers that are built from a smaller one. Tap the buttons in order and watch which numbers survive.</p>
+      <p>Some numbers can be made by multiplying smaller numbers, like 6 = 2 × 3. Those are not prime. Tap the buttons in order to cross them out, and watch which numbers survive.</p>
       <div class="controls" id="sieve-controls"></div>
       <div class="chart" id="chart"></div>
       <p class="feedback" id="sieve-feedback" aria-live="polite"></p>
@@ -133,7 +133,8 @@
     const sieveButtons = sieveSteps.map((p, i) => {
       const button = document.createElement("button");
       button.type = "button";
-      button.textContent = `Cross out ${p}s`;
+      button.textContent = `Cross out ${2 * p}, ${3 * p}, ${4 * p}…`;
+      button.setAttribute("aria-label", `Cross out ${p} times anything`);
       button.addEventListener("click", () => { done = i + 1; showSieve(); });
       $("sieve-controls").appendChild(button);
       return button;
@@ -151,7 +152,8 @@
       }));
       sieveButtons.forEach((button, i) => { button.disabled = i !== done; });
       say("sieve-feedback", finished ? "Every number still standing is prime. You caught all 15!"
-        : done ? `Crossed out the other multiples of ${used.join(", ")}.` : "1 is already crossed out. Start with the 2s.", finished);
+        : done ? `Crossed out ${used[done - 1]} × 2, ${used[done - 1]} × 3, ${used[done - 1]} × 4 and so on. ${used[done - 1]} itself stays.`
+        : "1 is already crossed out. Start with the first button.", finished);
     }
     $("sieve-reset").addEventListener("click", () => { done = 0; showSieve(); });
     showSieve();

@@ -25,6 +25,7 @@
       <h2>2. Guess the total</h2>
       <p class="big" id="guess-question"></p>
       <div id="guess-bars"></div>
+      <p>What do the two amounts make together? Guess first!</p>
       <div class="controls" id="guess-choices"></div>
       <p class="feedback" id="guess-feedback" aria-live="polite"></p>
       <div class="controls"><button type="button" id="guess-next">Try another</button></div>
@@ -115,10 +116,10 @@
       // Rotate the options so the right answer moves around.
       const options = [...wrong, answer];
       options.push(...options.splice(0, sumIndex % 3));
-      createChoices($("guess-choices"), options.map(([n, m]) => ({ label: `${n}/${m}`, value: `${n}/${m}` })), (guess) => {
+      createChoices($("guess-choices"), options.map(([n, m]) => ({ label: frac(n, m), value: `${n}/${m}` })), (guess) => {
         $("guess-bars").innerHTML = bar(p, q) + bar(r, s) + bar(left, cut, right);
         const correct = guess === `${answer[0]}/${cut}`;
-        const story = `The pieces laid end to end make ${answer[0]}/${cut}.`;
+        const story = `The pieces laid end to end make ${frac(answer[0], cut)}.`;
         say("guess-feedback", correct ? `Yes! ${story}` : `Look at the bottom bar. ${story}`, correct);
       });
     }
@@ -146,7 +147,9 @@
           : fitsRight ? `${cut} fits the orange amount, but not the blue.` : `${cut} fits neither amount yet.`);
       }
     }
-    createChoices($("fit-targets"), Object.keys(fits), (name) => { fit = name; cut = 2; showFit(); }, fit);
+    const fitLabel = ([[p, q], [r, s]]) => `${frac(p, q)} + ${frac(r, s)}`;
+    createChoices($("fit-targets"), Object.entries(fits).map(([name, parts]) => ({ label: fitLabel(parts), value: name })),
+      (name) => { fit = name; cut = 2; showFit(); }, fit);
     showFit();
 
     // 4. Fill one whole. Sizes are counted in twelfths.
@@ -157,7 +160,7 @@
       const twelfths = 12 / size;
       const button = document.createElement("button");
       button.type = "button";
-      button.textContent = `1/${size}`;
+      button.innerHTML = frac(1, size);
       button.addEventListener("click", () => { placed.push(twelfths); showFill(); });
       $("fill-pieces").appendChild(button);
       return { button, twelfths };
@@ -182,7 +185,8 @@
       const repeat = found.has(way);
       found.add(way);
       const count = found.size >= 4 ? `That is ${found.size} ways. You did it!` : `Found ${found.size} of 4.`;
-      say("fill-feedback", `${repeat ? "You already have that one." : `${way} = 1.`} ${count}`, true);
+      const shown = [...placed].sort((x, y) => y - x).map((t) => frac(1, 12 / t)).join(" + ");
+      say("fill-feedback", `${repeat ? "You already have that one." : `${shown} = 1.`} ${count}`, true);
     }
     $("fill-undo").addEventListener("click", () => { placed.pop(); showFill(); });
     $("fill-clear").addEventListener("click", () => { placed = []; showFill(); });

@@ -112,13 +112,13 @@
       say("compare-feedback", "");
       const answer = Math.sign(a * d - c * b); // 1 first is more, -1 second, 0 same
       createChoices($("compare-choices"), [
-        { label: `${a}/${b}`, value: 1 },
-        { label: `${c}/${d}`, value: -1 },
+        { label: frac(a, b), value: 1 },
+        { label: frac(c, d), value: -1 },
         { label: "Same", value: 0 }
       ], (guess) => {
         $("compare-bars").innerHTML = bar(a, b) + bar(c, d);
         const why = answer === 0 ? "They are the same amount."
-          : `${answer > 0 ? `${a}/${b}` : `${c}/${d}`} is more.`;
+          : `${answer > 0 ? frac(a, b) : frac(c, d)} is more.`;
         say("compare-feedback", guess === answer ? `Yes! ${why}` : `Compare the colored parts. ${why}`, guess === answer);
       });
     }
@@ -147,20 +147,20 @@
     });
     // Twins with up to 12 pieces, not counting the target itself.
     function progress() {
-      const [, b] = targets[target];
+      const [a, b] = targets[target];
       const total = Math.floor(12 / b) - 1;
       const have = found[target] ? found[target].size : 0;
-      return have === total ? `You found all the twins of ${target}!` : `Found ${have} of ${total} twins of ${target}.`;
+      return have === total ? `You found all the twins of ${frac(a, b)}!` : `Found ${have} of ${total} twins of ${frac(a, b)}.`;
     }
     $("twin-check").addEventListener("click", () => {
       const [a, b] = targets[target];
       const { n, d } = twin;
-      if (n * b !== a * d) return say("twin-feedback", `That is ${n * b > a * d ? "more" : "less"} than ${target}.`);
+      if (n * b !== a * d) return say("twin-feedback", `That is ${n * b > a * d ? "more" : "less"} than ${frac(a, b)}.`);
       if (d === b) return say("twin-feedback", "That is the starting fraction. Find a twin with a different number of pieces.");
       (found[target] ||= new Set()).add(d);
-      say("twin-feedback", `${n}/${d} is a twin! ${progress()}`, true);
+      say("twin-feedback", `${frac(n, d)} is a twin! ${progress()}`, true);
     });
-    createChoices($("targets"), Object.keys(targets), (name) => {
+    createChoices($("targets"), Object.entries(targets).map(([name, [a, b]]) => ({ label: frac(a, b), value: name })), (name) => {
       target = name;
       const [a, b] = targets[target];
       $("twin-bars").innerHTML = bar(a, b) + bar(twin.n, twin.d);

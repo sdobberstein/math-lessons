@@ -14,7 +14,7 @@
 
     <section class="card">
       <h2>1. Build it</h2>
-      <p>Drag across the grid to make a rectangle, or use the buttons.</p>
+      <p>Drag across the grid to make a rectangle, or use the buttons. The sign × means "rows of": 3 × 4 is 3 rows of 4.</p>
       <div id="build-grid"></div>
       <div class="controls" id="build-controls"></div>
       <p class="big" id="build-equation" aria-live="polite"></p>
@@ -23,10 +23,10 @@
     </section>
 
     <section class="card">
-      <h2>2. Turn it</h2>
+      <h2>2. Will it change?</h2>
       <p class="big" id="turn-label"></p>
       <div id="turn-grid"></div>
-      <p>If we turn this rectangle on its side, will it have more tiles, fewer tiles, or the same? Guess first!</p>
+      <p><span id="turn-question"></span> Guess first!</p>
       <div class="controls">
         <button type="button" data-guess="more">More</button>
         <button type="button" data-guess="fewer">Fewer</button>
@@ -105,12 +105,23 @@
       onChange(r, c) {
         $("build-equation").textContent = `${r} × ${c} = ${r * c}`;
         const counts = Array.from({ length: r }, (_, i) => (i + 1) * c);
-        $("build-skip").textContent = `Count by rows: ${counts.join(", ")}`;
+        $("build-skip").textContent = `${plural(r, "row")} of ${c}. Count by rows: ${counts.join(", ")}`;
       }
     });
 
-    // 2. Turn it
-    const shapes = [[3, 7], [2, 9], [6, 4], [8, 5], [1, 10]];
+    // 2. Will it change? Mostly turns, with a row added or taken away so "Same" isn't always right.
+    const shapes = [
+      { rows: 3, cols: 7, change: "turn" },
+      { rows: 2, cols: 9, change: "add" },
+      { rows: 6, cols: 4, change: "turn" },
+      { rows: 8, cols: 5, change: "remove" },
+      { rows: 1, cols: 10, change: "turn" }
+    ];
+    const questions = {
+      turn: "If we turn this rectangle on its side, will it have more tiles, fewer tiles, or the same?",
+      add: "If we add one more row, will it have more tiles, fewer tiles, or the same?",
+      remove: "If we take away one row, will it have more tiles, fewer tiles, or the same?"
+    };
     let shapeIndex = 0;
     const turnGrid = createGrid($("turn-grid"), { maxRows: 10, maxCols: 10 });
     const turnSvg = $("turn-grid").querySelector("svg");
@@ -127,29 +138,43 @@
       const y = (10 - turnGrid.rows) * 5;
       turner.style.transform = `rotate(${turned ? 90 : 0}deg) translate(${x}px, ${y}px)`;
     }
-    // Only the filled tiles show here, so the turn is easy to follow.
-    function showShape() {
-      const [r, c] = shapes[shapeIndex];
+    // Only the filled tiles show here, so the change is easy to follow.
+    function shape(r, c) {
       turnGrid.set(r, c);
       for (const tile of turner.children) tile.style.visibility = tile.classList.contains("on") ? "visible" : "hidden";
+    }
+    function showShape() {
+      const { rows: r, cols: c, change } = shapes[shapeIndex];
+      shape(r, c);
       centerTurner(false);
-      turnSvg.setAttribute("aria-label", `${r} rows of ${c} tiles`);
       $("turn-label").textContent = `${r} × ${c}`;
-      $("turn-feedback").textContent = "";
-      $("turn-feedback").classList.remove("good");
+      $("turn-question").textContent = questions[change];
+      say("turn-feedback", "");
       guessButtons.forEach((button) => button.setAttribute("aria-pressed", "false"));
     }
     guessButtons.forEach((button) => button.addEventListener("click", () => {
-      const [r, c] = shapes[shapeIndex];
+      const { rows: r, cols: c, change } = shapes[shapeIndex];
       guessButtons.forEach((other) => other.setAttribute("aria-pressed", String(other === button)));
-      centerTurner(true);
-      turnSvg.setAttribute("aria-label", `${c} rows of ${r} tiles`);
-      $("turn-label").textContent = `${r} × ${c} turns into ${c} × ${r}`;
-      const right = button.dataset.guess === "same";
-      $("turn-feedback").classList.toggle("good", right);
-      $("turn-feedback").textContent = right
-        ? `Yes! Same tiles, just turned. Both make ${r * c}.`
-        : `Look closely: did any tile appear or disappear? Both make ${r * c}.`;
+      if (change === "turn") {
+        centerTurner(true);
+        turnSvg.setAttribute("aria-label", `${c} rows of ${r} tiles`);
+        $("turn-label").textContent = `${r} × ${c} turns into ${c} × ${r}`;
+        const right = button.dataset.guess === "same";
+        say("turn-feedback", right
+          ? `Yes! Same tiles, just turned. Both make ${r * c}.`
+          : `Look closely: did any tile appear or disappear? Both make ${r * c}.`, right);
+        return;
+      }
+      const adding = change === "add";
+      const after = adding ? r + 1 : r - 1;
+      shape(after, c);
+      centerTurner(false);
+      $("turn-label").textContent = `${r} × ${c} becomes ${after} × ${c}`;
+      const right = button.dataset.guess === (adding ? "more" : "fewer");
+      const story = adding
+        ? `A new row adds ${c} tiles: ${r * c} + ${c} = ${after * c}.`
+        : `Taking a row away removes ${c} tiles: ${r * c} − ${c} = ${after * c}.`;
+      say("turn-feedback", right ? `Yes! ${story}` : `Count the rows. ${story}`, right);
     }));
     $("turn-next").addEventListener("click", () => {
       shapeIndex = (shapeIndex + 1) % shapes.length;

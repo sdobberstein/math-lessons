@@ -14,7 +14,7 @@
 
     <section class="card">
       <h2>1. Deal them out</h2>
-      <p>Pick the cookies and friends. Then deal one cookie to each friend, round by round.</p>
+      <p>Pick the cookies and friends. Then deal one cookie to each friend, round by round. We write sharing with ÷, so 14 ÷ 3 means "14 shared among 3."</p>
       <div class="controls" id="share-controls"></div>
       <p>Cookies still in the jar:</p>
       <div class="pile" id="share-jar"></div>
@@ -22,6 +22,7 @@
       <div class="plates" id="share-plates"></div>
       <div class="controls">
         <button type="button" id="deal">Deal one round</button>
+        <button type="button" id="deal-all">Deal the rest</button>
         <button type="button" id="reset">Start over</button>
       </div>
       <p class="big" id="share-equation" aria-live="polite"></p>
@@ -41,7 +42,7 @@
 
     <section class="card">
       <h2>3. A rectangle backwards</h2>
-      <p>In multiplication you knew the sides and found the total. In division you know the total and one side. Find the other side.</p>
+      <p>Put 24 tiles in rows of 6. How many rows do you get? Change the tiles and the row length. Orange tiles are the leftovers that can't fill a row. They are called the <strong>remainder</strong>.</p>
       <div id="rect-grid"></div>
       <div class="controls" id="rect-controls"></div>
       <p class="big" id="rect-equation" aria-live="polite"></p>
@@ -110,12 +111,13 @@
       const done = left < friends;
       $("share-jar").replaceChildren(...dots(left, "second"));
       $("share-plates").replaceChildren(...Array.from({ length: friends }, (_, i) => plate(rounds, `Friend ${i + 1}`)));
-      $("deal").disabled = done;
+      $("deal").disabled = $("deal-all").disabled = done;
       $("share-equation").textContent = !done ? `Each friend has ${rounds} so far.`
         : left ? `${cookies} ÷ ${friends} = ${rounds}, with ${left} left over`
         : `${cookies} ÷ ${friends} = ${rounds}, with none left over`;
     }
     $("deal").addEventListener("click", () => { rounds += 1; showShare(); });
+    $("deal-all").addEventListener("click", () => { rounds = Math.floor(cookies / friends); showShare(); });
     $("reset").addEventListener("click", () => { rounds = 0; showShare(); });
     showShare();
 
@@ -128,7 +130,7 @@
       $("bag-question").textContent = `${total} cookies, ${size} in each bag`;
       $("bag-plates").replaceChildren(plate(total, "Jar", "second"));
       say("bag-feedback", "");
-      createChoices($("bag-choices"), [answer - 1, answer, answer + 1].map((n) => ({ label: plural(n, "bag"), value: n })), (guess) => {
+      createChoices($("bag-choices"), shuffle([answer - 1, answer, answer + 1]).map((n) => ({ label: plural(n, "bag"), value: n })), (guess) => {
         $("bag-plates").replaceChildren(...Array.from({ length: answer }, (_, i) => plate(size, `Bag ${i + 1}`)));
         const story = `${total} ÷ ${size} = ${answer}, because ${answer} × ${size} = ${total}.`;
         say("bag-feedback", guess === answer ? `Yes! ${story}` : `Count the bags: there are ${answer}. ${story}`, guess === answer);
@@ -138,7 +140,7 @@
     showBags();
 
     // 3. A rectangle backwards
-    let total = 24, perRow = 5;
+    let total = 24, perRow = 6;
     // Tall enough for every choice: 36 tiles in rows of 3 needs 12 rows.
     const grid = createGrid($("rect-grid"), { maxRows: 12, maxCols: 10 });
     const totalStepper = createStepper($("rect-controls"), (step) => { total += step; showRect(); });
