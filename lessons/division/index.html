@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Division as sharing</title>
+  <link rel="stylesheet" href="../../shared/style.css">
+</head>
+<body>
+  <main>
+    <nav class="top"><a href="../../index.html">← All lessons</a></nav>
+    <h1>Division as sharing</h1>
+    <p>There are 14 cookies and 3 friends. How can everyone get the same amount? What happens to any extras?</p>
+
+    <section class="card">
+      <h2>1. Deal them out</h2>
+      <p>Pick the cookies and friends. Then deal one cookie to each friend, round by round.</p>
+      <div class="controls" id="share-controls"></div>
+      <p>Cookies still in the jar:</p>
+      <div class="pile" id="share-jar"></div>
+      <p></p>
+      <div class="plates" id="share-plates"></div>
+      <div class="controls">
+        <button type="button" id="deal">Deal one round</button>
+        <button type="button" id="reset">Start over</button>
+      </div>
+      <p class="big" id="share-equation" aria-live="polite"></p>
+      <p><strong>Try this:</strong> why do you have to stop while there are still cookies in the jar sometimes?</p>
+    </section>
+
+    <section class="card">
+      <h2>2. How many bags?</h2>
+      <p>Division can ask a second question: if each bag holds the same number, how many bags can you fill?</p>
+      <p class="big" id="bag-question"></p>
+      <div class="plates" id="bag-plates"></div>
+      <p>Guess first!</p>
+      <div class="controls" id="bag-choices"></div>
+      <p class="feedback" id="bag-feedback" aria-live="polite"></p>
+      <div class="controls"><button type="button" id="bag-next">Try another</button></div>
+    </section>
+
+    <section class="card">
+      <h2>3. A rectangle backwards</h2>
+      <p>In multiplication you knew the sides and found the total. In division you know the total and one side. Find the other side.</p>
+      <div id="rect-grid"></div>
+      <div class="controls" id="rect-controls"></div>
+      <p class="big" id="rect-equation" aria-live="polite"></p>
+      <p class="feedback" id="rect-check"></p>
+      <p><strong>Try this:</strong> keep 24 tiles. Which row lengths leave no orange leftovers?</p>
+    </section>
+
+    <section class="card">
+      <h2>4. Challenge: the mystery jar</h2>
+      <p>A jar has between 2 and 30 cookies. Share them among 2, 3 or 4 friends and there is always exactly <strong>1 left over</strong>. How many could be in the jar?</p>
+      <div class="controls" id="jar-controls"></div>
+      <p class="big" id="jar-work"></p>
+      <div class="controls"><button type="button" id="jar-check">Check my jar</button></div>
+      <p class="feedback" id="jar-feedback" aria-live="polite"></p>
+      <p><strong>Wonder:</strong> there is more than one answer. What do the answers have in common?</p>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>Go deeper (older kids and grown-ups)</summary>
+        <p><strong>Inverse of multiplication:</strong> <em>14 ÷ 3 = 4 remainder 2</em> says the same thing as <em>14 = 3 × 4 + 2</em>. The remainder is always smaller than the number you divide by.</p>
+        <p><strong>Cutting up the leftovers:</strong> cut each of the 2 extra cookies into 3 pieces and everyone gets 4 and <span class="frac"><span>2</span><span>3</span></span> cookies. That is where fractions come in.</p>
+        <p><strong>Why not divide by zero?</strong> 12 ÷ 0 asks "what number times 0 makes 12?" No number does.</p>
+        <p><strong>Puzzle:</strong> in the mystery jar, subtract 1 from each answer. Which numbers can 2, 3 and 4 all divide exactly? The smallest is their <em>least common multiple</em>.</p>
+      </details>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>Tips for the helper</summary>
+        <p>Share real snacks or blocks first. Ask "Is it fair?" and "Can everyone get one more?" Both questions, how many each and how many groups, are worth practicing, because story problems use both.</p>
+      </details>
+    </section>
+
+    <nav class="card" id="lesson-nav" aria-label="Connected lessons"></nav>
+  </main>
+
+  <script src="../../shared/lessons.js"></script>
+  <script src="../../shared/ui.js"></script>
+  <script src="../../shared/grid.js"></script>
+  <script>
+    lessonNav("division");
+
+    const dots = (n, extra = "") => Array.from({ length: n }, () => {
+      const dot = document.createElement("span");
+      dot.className = `dot ${extra}`;
+      return dot;
+    });
+    function plate(count, label, extra) {
+      const el = document.createElement("div");
+      el.className = "plate";
+      el.setAttribute("role", "img");
+      el.setAttribute("aria-label", `${label} with ${plural(count, "cookie")}`);
+      el.append(...dots(count, extra));
+      return el;
+    }
+
+    // 1. Deal them out
+    let cookies = 14, friends = 3, rounds = 0;
+    const cookieStepper = createStepper($("share-controls"), (step) => { cookies += step; rounds = 0; showShare(); });
+    const friendStepper = createStepper($("share-controls"), (step) => { friends += step; rounds = 0; showShare(); });
+    function showShare() {
+      cookieStepper.show(plural(cookies, "cookie"), cookies, 1, 30);
+      friendStepper.show(plural(friends, "friend"), friends, 1, 6);
+      const left = cookies - rounds * friends;
+      const done = left < friends;
+      $("share-jar").replaceChildren(...dots(left, "second"));
+      $("share-plates").replaceChildren(...Array.from({ length: friends }, (_, i) => plate(rounds, `Friend ${i + 1}`)));
+      $("deal").disabled = done;
+      $("share-equation").textContent = !done ? `Each friend has ${rounds} so far.`
+        : left ? `${cookies} ÷ ${friends} = ${rounds}, with ${left} left over`
+        : `${cookies} ÷ ${friends} = ${rounds}, with none left over`;
+    }
+    $("deal").addEventListener("click", () => { rounds += 1; showShare(); });
+    $("reset").addEventListener("click", () => { rounds = 0; showShare(); });
+    showShare();
+
+    // 2. How many bags?
+    const bagSums = [[12, 3], [20, 4], [15, 5], [18, 2], [24, 6]];
+    let bagIndex = 0;
+    function showBags() {
+      const [total, size] = bagSums[bagIndex];
+      const answer = total / size;
+      $("bag-question").textContent = `${total} cookies, ${size} in each bag`;
+      $("bag-plates").replaceChildren(plate(total, "Jar", "second"));
+      say("bag-feedback", "");
+      createChoices($("bag-choices"), [answer - 1, answer, answer + 1].map((n) => ({ label: plural(n, "bag"), value: n })), (guess) => {
+        $("bag-plates").replaceChildren(...Array.from({ length: answer }, (_, i) => plate(size, `Bag ${i + 1}`)));
+        const story = `${total} ÷ ${size} = ${answer}, because ${answer} × ${size} = ${total}.`;
+        say("bag-feedback", guess === answer ? `Yes! ${story}` : `Count the bags: there are ${answer}. ${story}`, guess === answer);
+      });
+    }
+    $("bag-next").addEventListener("click", () => { bagIndex = (bagIndex + 1) % bagSums.length; showBags(); });
+    showBags();
+
+    // 3. A rectangle backwards
+    let total = 24, perRow = 5;
+    // Tall enough for every choice: 36 tiles in rows of 3 needs 12 rows.
+    const grid = createGrid($("rect-grid"), { maxRows: 12, maxCols: 10 });
+    const totalStepper = createStepper($("rect-controls"), (step) => { total += step; showRect(); });
+    const rowStepper = createStepper($("rect-controls"), (step) => { perRow += step; showRect(); });
+    function showRect() {
+      totalStepper.show(plural(total, "tile"), total, 1, 36);
+      rowStepper.show(`rows of ${perRow}`, perRow, 3, 10);
+      grid.fill(total, perRow);
+      const full = Math.floor(total / perRow);
+      const left = total % perRow;
+      $("rect-equation").textContent = `${total} ÷ ${perRow} = ${full}${left ? ` remainder ${left}` : ""}`;
+      $("rect-check").textContent = `Check: ${full} × ${perRow}${left ? ` + ${left}` : ""} = ${total}`;
+    }
+    showRect();
+
+    // 4. The mystery jar
+    let jar = 8;
+    const found = new Set();
+    const answers = [13, 25];
+    const jarStepper = createStepper($("jar-controls"), (step) => { jar += step; showJar(); });
+    function showJar() {
+      jarStepper.show(plural(jar, "cookie"), jar, 2, 30);
+      $("jar-work").replaceChildren(...[2, 3, 4].map((n) => {
+        const line = document.createElement("div");
+        line.textContent = `${jar} ÷ ${n} = ${Math.floor(jar / n)}, left over ${jar % n}`;
+        return line;
+      }));
+      say("jar-feedback", "");
+    }
+    $("jar-check").addEventListener("click", () => {
+      const wrong = [2, 3, 4].filter((n) => jar % n !== 1);
+      if (wrong.length) return say("jar-feedback", `Not yet. Look at sharing among ${wrong.join(" and ")} friends.`);
+      found.add(jar);
+      const list = [...found].sort((x, y) => x - y).join(" and ");
+      say("jar-feedback", found.size === answers.length ? `You found both: ${list}!` : `${list} works! Can you find another?`, true);
+    });
+    showJar();
+  </script>
+</body>
+</html>

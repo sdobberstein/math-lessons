@@ -4,6 +4,7 @@
  *   const grid = createGrid(element, { maxRows, maxCols, rows, cols, draggable, onChange, onRelease });
  *   grid.set(rows, cols);
  *   grid.split(4);   // columns after the 4th turn orange; pass null to clear
+ *   grid.fill(14, 3); // 14 tiles in rows of 3; a leftover partial row turns orange
  */
 window.createGrid = function (host, options) {
   const { maxRows = 10, maxCols = 10, draggable = false, onChange, onRelease } = options;
@@ -42,6 +43,16 @@ window.createGrid = function (host, options) {
     svg.setAttribute("aria-label", `${rows} rows of ${cols} tiles`);
   }
 
+  function fill(count, perRow) {
+    const full = Math.floor(count / perRow);
+    for (const { tile, r, c } of tiles) {
+      const on = c < perRow && r * perRow + c < count;
+      tile.classList.toggle("on", on);
+      tile.classList.toggle("second", on && r >= full);
+    }
+    svg.setAttribute("aria-label", `${full} full rows of ${perRow} tiles, ${count % perRow} left over`);
+  }
+
   function set(newRows, newCols) {
     rows = Math.min(maxRows, Math.max(1, newRows));
     cols = Math.min(maxCols, Math.max(1, newCols));
@@ -76,34 +87,9 @@ window.createGrid = function (host, options) {
 
   return {
     set,
+    fill,
     split(column) { splitAt = column; draw(); },
     get rows() { return rows; },
     get cols() { return cols; }
-  };
-};
-
-/* A "− label +" control. Calls onStep(-1) or onStep(1). */
-window.createStepper = function (host, onStep) {
-  const wrap = document.createElement("div");
-  wrap.className = "stepper";
-  const less = document.createElement("button");
-  const output = document.createElement("output");
-  const more = document.createElement("button");
-  less.type = more.type = "button";
-  less.textContent = "−";
-  more.textContent = "+";
-  less.onclick = () => onStep(-1);
-  more.onclick = () => onStep(1);
-  wrap.append(less, output, more);
-  host.appendChild(wrap);
-
-  return {
-    show(text, value, min, max) {
-      output.textContent = text;
-      less.disabled = value <= min;
-      more.disabled = value >= max;
-      less.setAttribute("aria-label", `Fewer than ${text}`);
-      more.setAttribute("aria-label", `More than ${text}`);
-    }
   };
 };

@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Factors and primes</title>
+  <link rel="stylesheet" href="../../shared/style.css">
+</head>
+<body>
+  <main>
+    <nav class="top"><a href="../../index.html">← All lessons</a></nav>
+    <h1>Factors &amp; primes</h1>
+    <p>12 tiles can make several different rectangles. 13 tiles can make only a long skinny one. What makes some numbers so stubborn?</p>
+
+    <section class="card">
+      <h2>1. See every rectangle</h2>
+      <p>Pick a number of tiles. The side lengths of its rectangles are its <strong>factors</strong>.</p>
+      <div class="controls" id="explore-controls"></div>
+      <div class="rects" id="explore-rects"></div>
+      <p class="big" id="explore-factors" aria-live="polite"></p>
+      <p class="feedback" id="explore-kind"></p>
+      <p><strong>Try this:</strong> find a number that can make a square. Find one with four different rectangles.</p>
+    </section>
+
+    <section class="card">
+      <h2>2. Prime or not?</h2>
+      <p>A <strong>prime</strong> number makes only one rectangle: a single row. A number with more rectangles is <strong>composite</strong>.</p>
+      <p class="big" id="quiz-number"></p>
+      <div class="controls" id="quiz-choices"></div>
+      <div class="rects" id="quiz-rects"></div>
+      <p class="feedback" id="quiz-feedback" aria-live="polite"></p>
+      <div class="controls"><button type="button" id="quiz-next">Try another number</button></div>
+    </section>
+
+    <section class="card">
+      <h2>3. Catch the primes</h2>
+      <p>Cross out the numbers that are built from a smaller one. Tap the buttons in order and watch which numbers survive.</p>
+      <div class="controls" id="sieve-controls"></div>
+      <div class="chart" id="chart"></div>
+      <p class="feedback" id="sieve-feedback" aria-live="polite"></p>
+      <div class="controls"><button type="button" id="sieve-reset">Start over</button></div>
+      <p><strong>Wonder:</strong> why is there no button for 4 or 6?</p>
+    </section>
+
+    <section class="card">
+      <h2>4. Challenge: break it down</h2>
+      <p>Split a number into two smaller factors. Keep splitting until every piece is prime.</p>
+      <div class="controls" id="tree-targets"></div>
+      <p class="big" id="tree-now" aria-live="polite"></p>
+      <div class="controls" id="tree-splits"></div>
+      <p class="feedback" id="tree-feedback" aria-live="polite"></p>
+      <div class="controls"><button type="button" id="tree-reset">Start over</button></div>
+      <p><strong>Wonder:</strong> choose different splits the second time. Do you end with different primes?</p>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>Go deeper (older kids and grown-ups)</summary>
+        <p><strong>Why 1 is not prime:</strong> every whole number bigger than 1 breaks into primes in exactly one way, ignoring order. This is the <em>fundamental theorem of arithmetic</em>. If 1 counted as prime, 6 could be 2 × 3, or 1 × 2 × 3, or 1 × 1 × 2 × 3, and "exactly one way" would be lost.</p>
+        <p><strong>Why stop at 7?</strong> A composite number up to 50 must have a factor no bigger than its square root, and √50 is just over 7. So crossing out multiples of 2, 3, 5 and 7 catches them all.</p>
+        <p><strong>Do primes run out?</strong> Multiply some primes together and add 1. None of those primes divides the result evenly, so another prime must exist. Primes never run out.</p>
+      </details>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>Tips for the helper</summary>
+        <p>Try this with coins or blocks: "Can you make a rectangle with 2 rows? With 3?" Collect the numbers that refuse, and let your learner name the pattern before you do.</p>
+      </details>
+    </section>
+
+    <nav class="card" id="lesson-nav" aria-label="Connected lessons"></nav>
+  </main>
+
+  <script src="../../shared/lessons.js"></script>
+  <script src="../../shared/ui.js"></script>
+  <script>
+    lessonNav("factoring");
+
+    const factorsOf = (n) => Array.from({ length: n }, (_, i) => i + 1).filter((a) => n % a === 0);
+    const isPrime = (n) => factorsOf(n).length === 2;
+
+    // One small picture for each different rectangle (short side first).
+    function drawRects(host, n) {
+      host.replaceChildren(...factorsOf(n).filter((a) => a * a <= n).map((rows) => {
+        const cols = n / rows;
+        const figure = document.createElement("figure");
+        const tiles = document.createElement("div");
+        tiles.className = "mini";
+        tiles.style.gridTemplateColumns = `repeat(${cols}, 7px)`;
+        tiles.setAttribute("aria-hidden", "true");
+        for (let i = 0; i < n; i++) tiles.appendChild(document.createElement("i"));
+        const caption = document.createElement("figcaption");
+        caption.textContent = `${rows} × ${cols}${rows === cols ? " (a square)" : ""}`;
+        figure.append(tiles, caption);
+        return figure;
+      }));
+    }
+
+    // 1. See every rectangle
+    let number = 12;
+    const numberStepper = createStepper($("explore-controls"), (step) => { number += step; explore(); });
+    function explore() {
+      numberStepper.show(plural(number, "tile"), number, 1, 36);
+      drawRects($("explore-rects"), number);
+      $("explore-factors").textContent = `Factors of ${number}: ${factorsOf(number).join(", ")}`;
+      $("explore-kind").textContent = number === 1 ? "1 is special: it is neither prime nor composite."
+        : isPrime(number) ? `${number} is prime.` : `${number} is composite.`;
+    }
+    explore();
+
+    // 2. Prime or not?
+    const quiz = [7, 15, 11, 21, 2, 27, 23, 25];
+    let quizIndex = 0;
+    function showQuiz() {
+      const n = quiz[quizIndex];
+      $("quiz-number").textContent = n;
+      $("quiz-rects").replaceChildren();
+      say("quiz-feedback", "");
+      createChoices($("quiz-choices"), [{ label: "Prime", value: true }, { label: "Composite", value: false }], (guess) => {
+        drawRects($("quiz-rects"), n);
+        const right = guess === isPrime(n);
+        const why = isPrime(n) ? `${n} is prime: only one rectangle.` : `${n} is composite: it makes more than one rectangle.`;
+        say("quiz-feedback", right ? `Yes! ${why}` : `Look at the rectangles. ${why}`, right);
+      });
+    }
+    $("quiz-next").addEventListener("click", () => { quizIndex = (quizIndex + 1) % quiz.length; showQuiz(); });
+    showQuiz();
+
+    // 3. Catch the primes
+    const sieveSteps = [2, 3, 5, 7];
+    let done = 0; // how many steps have been used
+    const sieveButtons = sieveSteps.map((p, i) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = `Cross out ${p}s`;
+      button.addEventListener("click", () => { done = i + 1; showSieve(); });
+      $("sieve-controls").appendChild(button);
+      return button;
+    });
+    function showSieve() {
+      const used = sieveSteps.slice(0, done);
+      const finished = done === sieveSteps.length;
+      $("chart").replaceChildren(...Array.from({ length: 50 }, (_, i) => {
+        const n = i + 1;
+        const cell = document.createElement("span");
+        cell.textContent = n;
+        if (n === 1 || used.some((p) => n !== p && n % p === 0)) cell.className = "out";
+        else if (finished || used.includes(n)) cell.className = "prime";
+        return cell;
+      }));
+      sieveButtons.forEach((button, i) => { button.disabled = i !== done; });
+      say("sieve-feedback", finished ? "Every number still standing is prime. You caught all 15!"
+        : done ? `Crossed out the other multiples of ${used.join(", ")}.` : "1 is already crossed out. Start with the 2s.", finished);
+    }
+    $("sieve-reset").addEventListener("click", () => { done = 0; showSieve(); });
+    showSieve();
+
+    // 4. Break it down
+    let start = 36;
+    let pieces = [start];
+    function showTree() {
+      $("tree-now").textContent = pieces.length > 1 ? `${start} = ${pieces.join(" × ")}` : String(start);
+      const index = pieces.findIndex((n) => !isPrime(n));
+      if (index < 0) {
+        $("tree-splits").replaceChildren();
+        return say("tree-feedback", `All primes! ${start} = ${[...pieces].sort((a, b) => a - b).join(" × ")}`, true);
+      }
+      const n = pieces[index];
+      say("tree-feedback", `How will you split ${n}?`);
+      const splits = factorsOf(n)
+        .filter((a) => a > 1 && a * a <= n)
+        .map((a) => ({ label: `${a} × ${n / a}`, value: a }));
+      createChoices($("tree-splits"), splits, (a) => { pieces.splice(index, 1, a, n / a); showTree(); });
+    }
+    function plant(n) { start = n; pieces = [n]; showTree(); }
+    createChoices($("tree-targets"), [12, 36, 48, 60], plant, start);
+    $("tree-reset").addEventListener("click", () => plant(start));
+    showTree();
+  </script>
+</body>
+</html>

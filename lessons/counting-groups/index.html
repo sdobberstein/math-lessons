@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Adding and taking away</title>
+  <link rel="stylesheet" href="../../shared/style.css">
+</head>
+<body>
+  <main>
+    <nav class="top"><a href="../../index.html">← All lessons</a></nav>
+    <h1>Adding &amp; taking away</h1>
+    <p>You have 8 shells and find 5 more. Can you work out how many you have without starting again at 1?</p>
+
+    <section class="card">
+      <h2>1. Put together</h2>
+      <p>Each box holds ten. Add blue circles and orange squares.</p>
+      <div class="frames" id="add-frames"></div>
+      <div class="controls" id="add-controls"></div>
+      <p class="big" id="add-equation" aria-live="polite"></p>
+      <p class="feedback" id="add-hint"></p>
+      <p><strong>Try this:</strong> start with 9 blue. Why is adding to 9 almost like adding to 10?</p>
+    </section>
+
+    <section class="card">
+      <h2>2. Fill the ten</h2>
+      <p class="big" id="ten-question"></p>
+      <div class="frames" id="ten-frames"></div>
+      <p>Move orange squares over until the first box is full. How many will stay in the second box? Guess first!</p>
+      <div class="controls" id="ten-choices"></div>
+      <p class="feedback" id="ten-feedback" aria-live="polite"></p>
+      <div class="controls"><button type="button" id="ten-next">Try another</button></div>
+    </section>
+
+    <section class="card">
+      <h2>3. Take away</h2>
+      <p>On a number line, taking away means hopping back.</p>
+      <div id="sub-line"></div>
+      <div class="controls" id="sub-controls"></div>
+      <p class="big" id="sub-equation" aria-live="polite"></p>
+      <p><strong>Try this:</strong> after hopping back, how many hops forward get you home again?</p>
+    </section>
+
+    <section class="card">
+      <h2>4. Challenge: find every pair</h2>
+      <p>Pick a number. Find every pair that adds up to it. Swapping the two counts as the same pair.</p>
+      <div class="controls" id="targets"></div>
+      <div class="controls" id="pair-controls"></div>
+      <p class="big" id="pair-equation"></p>
+      <div class="controls"><button type="button" id="pair-check">Check my pair</button></div>
+      <p class="feedback" id="pair-feedback" aria-live="polite"></p>
+      <p><strong>Wonder:</strong> can you guess how many pairs 20 has without finding them all?</p>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>Go deeper (older kids and grown-ups)</summary>
+        <p><strong>Commutative property:</strong> <em>a + b = b + a</em>. Does it work for taking away? Compare 7 − 3 with 3 − 7.</p>
+        <p><strong>Inverse operations:</strong> if <em>a + b = c</em>, then <em>c − b = a</em>. Adding and subtracting undo each other, which is the key move in solving equations such as x + 5 = 12.</p>
+        <p><strong>Negative numbers:</strong> what if the number line kept going left past 0? Then 3 − 7 lands 4 steps below zero, written −4.</p>
+        <p><strong>Difference as distance:</strong> 13 − 8 also answers "how far apart are 8 and 13?" Counting up from 8 is often the quicker way.</p>
+      </details>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>Tips for the helper</summary>
+        <p>Counting on fingers or one dot at a time is a good start. Then ask "Could you count on from the bigger number?" Real objects and an egg carton with two spots covered make a handy ten-frame at home.</p>
+      </details>
+    </section>
+
+    <nav class="card" id="lesson-nav" aria-label="Connected lessons"></nav>
+  </main>
+
+  <script src="../../shared/lessons.js"></script>
+  <script src="../../shared/ui.js"></script>
+  <script>
+    lessonNav("counting-groups");
+
+    // Draws ten-frames. counts[i] is { blue, orange } for frame i.
+    function drawFrames(host, counts) {
+      host.replaceChildren(...counts.map(({ blue, orange }) => {
+        const frame = document.createElement("div");
+        frame.className = "frame";
+        frame.setAttribute("role", "img");
+        frame.setAttribute("aria-label", `Box of ten with ${blue} blue and ${orange} orange`);
+        for (let i = 0; i < 10; i++) {
+          const cell = document.createElement("div");
+          cell.className = "cell";
+          if (i < blue + orange) {
+            const dot = document.createElement("span");
+            dot.className = i < blue ? "dot" : "dot second";
+            cell.appendChild(dot);
+          }
+          frame.appendChild(cell);
+        }
+        return frame;
+      }));
+    }
+    // Fills the first frame, then spills into the second.
+    function spill(a, b) {
+      const moved = Math.min(10 - a, b);
+      return [{ blue: a, orange: moved }, { blue: 0, orange: b - moved }];
+    }
+
+    // 1. Put together
+    let a = 8, b = 5;
+    const aStepper = createStepper($("add-controls"), (step) => { a += step; showAdd(); });
+    const bStepper = createStepper($("add-controls"), (step) => { b += step; showAdd(); });
+    function showAdd() {
+      aStepper.show(`${a} blue`, a, 0, 10);
+      bStepper.show(`${b} orange`, b, 0, 10);
+      drawFrames($("add-frames"), spill(a, b));
+      $("add-equation").textContent = `${a} + ${b} = ${a + b}`;
+      const over = a + b - 10;
+      $("add-hint").textContent = over > 0 ? `That is one full ten and ${over} more.`
+        : over === 0 ? "Exactly one full ten!" : `${plural(-over, "space")} left to make ten.`;
+    }
+    showAdd();
+
+    // 2. Fill the ten
+    const sums = [[8, 5], [9, 6], [7, 7], [6, 8], [9, 9]];
+    let sumIndex = 0;
+    function showSum() {
+      const [x, y] = sums[sumIndex];
+      $("ten-question").textContent = `${x} + ${y}`;
+      drawFrames($("ten-frames"), [{ blue: x, orange: 0 }, { blue: 0, orange: y }]);
+      say("ten-feedback", "");
+      const stay = x + y - 10;
+      createChoices($("ten-choices"), [stay - 1, stay, stay + 1], (guess) => {
+        drawFrames($("ten-frames"), spill(x, y));
+        const story = `${x} + ${y} is the same as 10 + ${stay}, which is ${x + y}.`;
+        say("ten-feedback", guess === stay ? `Yes! ${story}` : `Count the second box: ${stay} stayed. ${story}`, guess === stay);
+      });
+    }
+    $("ten-next").addEventListener("click", () => { sumIndex = (sumIndex + 1) % sums.length; showSum(); });
+    showSum();
+
+    // 3. Take away
+    let start = 13, away = 5;
+    const startStepper = createStepper($("sub-controls"), (step) => { start += step; away = Math.min(away, start); showSub(); });
+    const awayStepper = createStepper($("sub-controls"), (step) => { away += step; showSub(); });
+    function showSub() {
+      startStepper.show(`start at ${start}`, start, 0, 20);
+      awayStepper.show(`take ${away}`, away, 0, start);
+      const x = (n) => 15 + n * 18;
+      let drawing = `<line x1="${x(0)}" y1="50" x2="${x(20)}" y2="50"/>`;
+      for (let n = 0; n <= 20; n++) {
+        drawing += `<line x1="${x(n)}" y1="45" x2="${x(n)}" y2="55"/><text x="${x(n)}" y="${n % 2 ? 92 : 73}">${n}</text>`;
+      }
+      for (let n = start; n > start - away; n--) {
+        drawing += `<path class="hop" d="M ${x(n)} 44 Q ${x(n - 0.5)} 14 ${x(n - 1)} 44"/>`;
+      }
+      drawing += `<circle cx="${x(start - away)}" cy="50" r="6"/>`;
+      $("sub-line").innerHTML = `<svg class="line" viewBox="0 0 390 102" role="img" aria-label="Number line: start at ${start} and hop back ${away} to ${start - away}">${drawing}</svg>`;
+      $("sub-equation").textContent = `${start} − ${away} = ${start - away}`;
+    }
+    showSub();
+
+    // 4. Find every pair
+    let target = 10, first = 1, second = 1;
+    const found = {}; // target -> set of smaller numbers found
+    const firstStepper = createStepper($("pair-controls"), (step) => { first += step; showPair(); });
+    const secondStepper = createStepper($("pair-controls"), (step) => { second += step; showPair(); });
+    function showPair() {
+      firstStepper.show(String(first), first, 0, 10);
+      secondStepper.show(String(second), second, 0, 10);
+      $("pair-equation").textContent = `${first} + ${second} = ${first + second}`;
+      say("pair-feedback", "");
+    }
+    function progress() {
+      const have = [...(found[target] || [])].sort((x, y) => x - y);
+      const total = Math.floor(target / 2) + 1;
+      const list = have.map((n) => `${n} + ${target - n}`).join(", ");
+      const head = have.length === total ? `You found all of them for ${target}!` : `Found ${have.length} of ${total} for ${target}.`;
+      return list ? `${head} ${list}` : head;
+    }
+    $("pair-check").addEventListener("click", () => {
+      const sum = first + second;
+      if (sum !== target) {
+        return say("pair-feedback", `That makes ${sum}. You need ${sum < target ? target - sum + " more" : sum - target + " fewer"}.`);
+      }
+      const set = (found[target] ||= new Set());
+      const small = Math.min(first, second);
+      const repeat = set.has(small);
+      set.add(small);
+      say("pair-feedback", repeat ? `You already have that one. ${progress()}` : progress(), true);
+    });
+    createChoices($("targets"), [5, 7, 10], (n) => { target = n; say("pair-feedback", progress()); }, target);
+    showPair();
+    say("pair-feedback", progress());
+  </script>
+</body>
+</html>

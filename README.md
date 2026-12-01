@@ -18,7 +18,8 @@ Then visit `http://<your-computer-ip>:8000`.
 index.html            lesson map
 shared/lessons.js     lesson list and what each one builds on
 shared/style.css      shared look
-shared/grid.js        tile grid and stepper controls
+shared/ui.js          buttons, steppers, feedback and links between lessons
+shared/grid.js        tile grid
 lessons/<id>/         one folder per lesson
 ```
 
@@ -26,6 +27,7 @@ lessons/<id>/         one folder per lesson
 
 1. Copy `lessons/multiplication/` to `lessons/<id>/` and rewrite it.
 2. Add or update its entry in `shared/lessons.js` and set `ready: true`.
+3. Call `lessonNav("<id>")` so the page links to the lessons around it.
 
 ## Lesson shape
 

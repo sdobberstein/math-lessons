@@ -75,13 +75,14 @@
       </details>
     </section>
 
-    <p class="next"><a href="../../index.html">← Back to the lesson map</a></p>
+    <nav class="card" id="lesson-nav" aria-label="Connected lessons"></nav>
   </main>
 
+  <script src="../../shared/lessons.js"></script>
+  <script src="../../shared/ui.js"></script>
   <script src="../../shared/grid.js"></script>
   <script>
-    const $ = (id) => document.getElementById(id);
-    const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+    lessonNav("multiplication");
 
     // A draggable grid with row and column buttons.
     function builder(prefix, rows, cols, { onChange, onRelease } = {}) {
