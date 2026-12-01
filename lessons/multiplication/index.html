@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Multiplication as rectangles</title>
+  <link rel="stylesheet" href="../../shared/style.css">
+</head>
+<body>
+  <main>
+    <nav class="top"><a href="../../index.html">← All lessons</a></nav>
+    <h1>Multiplication as rectangles</h1>
+    <p>A chocolate bar has 6 rows with 8 squares in each. Can you find how many squares there are without counting every one?</p>
+
+    <section class="card">
+      <h2>1. Build it</h2>
+      <p>Drag across the grid to make a rectangle, or use the buttons.</p>
+      <div id="build-grid"></div>
+      <div class="controls" id="build-controls"></div>
+      <p class="big" id="build-equation" aria-live="polite"></p>
+      <p class="feedback" id="build-skip"></p>
+      <p><strong>Try this:</strong> make 3 rows of 5. Add one more row. How many tiles did you add? Why that many?</p>
+    </section>
+
+    <section class="card">
+      <h2>2. Turn it</h2>
+      <p class="big" id="turn-label"></p>
+      <div id="turn-grid"></div>
+      <p>If we turn this rectangle on its side, will it have more tiles, fewer tiles, or the same? Guess first!</p>
+      <div class="controls">
+        <button type="button" data-guess="more">More</button>
+        <button type="button" data-guess="fewer">Fewer</button>
+        <button type="button" data-guess="same">Same</button>
+      </div>
+      <p class="feedback" id="turn-feedback" aria-live="polite"></p>
+      <div class="controls"><button type="button" id="turn-next">Try another rectangle</button></div>
+    </section>
+
+    <section class="card">
+      <h2>3. Break it apart</h2>
+      <p>Big rectangle too hard? Cut it into two easier ones. Move the cut and watch the total.</p>
+      <div id="split-grid"></div>
+      <div class="controls" id="split-controls"></div>
+      <p class="big" id="split-equation" aria-live="polite"></p>
+      <p><strong>Try this:</strong> which cut makes 6 × 8 easiest for you to do in your head?</p>
+    </section>
+
+    <section class="card">
+      <h2>4. Challenge: find every rectangle</h2>
+      <p>Pick a number. Build every different rectangle that uses exactly that many tiles. A turned rectangle counts as the same one.</p>
+      <div class="controls" id="targets"></div>
+      <div id="find-grid"></div>
+      <div class="controls" id="find-controls"></div>
+      <p class="big" id="find-equation"></p>
+      <div class="controls"><button type="button" id="find-check">Check my rectangle</button></div>
+      <p class="feedback" id="find-feedback" aria-live="polite"></p>
+      <p><strong>Wonder:</strong> why do some numbers make only one rectangle?</p>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>Go deeper (older kids and grown-ups)</summary>
+        <p>You have already used three big ideas. Here are their names.</p>
+        <p><strong>Commutative property:</strong> <em>a × b = b × a</em>. Turning a rectangle moves the tiles but adds and removes none.</p>
+        <p><strong>Distributive property:</strong> <em>a × (b + c) = a × b + a × c</em>. That was the cut. It is how multiplying large numbers by hand works: 7 × 23 = 7 × 20 + 7 × 3. Later it becomes the rule for expanding (x + 2)(x + 3).</p>
+        <p><strong>Factors and primes:</strong> the side lengths of your rectangles are the number's <em>factors</em>. A number greater than 1 that makes only one rectangle (a single row of tiles) is <em>prime</em>.</p>
+        <p><strong>Puzzle:</strong> some numbers can make a square, such as 9. Do those numbers have an odd or even count of factors? Why?</p>
+      </details>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>Tips for the helper</summary>
+        <p>Ask "How do you know?" more often than "What is the answer?" Let a wrong guess stand until the picture shows what happens. For younger learners, counting tiles one at a time is a fine start. Then ask whether counting a whole row at once would be quicker.</p>
+      </details>
+    </section>
+
+    <p class="next"><a href="../../index.html">← Back to the lesson map</a></p>
+  </main>
+
+  <script src="../../shared/grid.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+    // A draggable grid with row and column buttons.
+    function builder(prefix, rows, cols, { onChange, onRelease } = {}) {
+      let rowStepper, colStepper;
+      const render = (r, c) => {
+        if (!colStepper) return;
+        rowStepper.show(plural(r, "row"), r, 1, 12);
+        colStepper.show(`${c} in each`, c, 1, 12);
+        onChange(r, c);
+      };
+      const grid = createGrid($(`${prefix}-grid`), { maxRows: 12, maxCols: 12, rows, cols, draggable: true, onChange: render, onRelease });
+      rowStepper = createStepper($(`${prefix}-controls`), (step) => grid.set(grid.rows + step, grid.cols));
+      colStepper = createStepper($(`${prefix}-controls`), (step) => grid.set(grid.rows, grid.cols + step));
+      grid.set(rows, cols);
+      return grid;
+    }
+
+    // 1. Build it
+    builder("build", 3, 4, {
+      onChange(r, c) {
+        $("build-equation").textContent = `${r} × ${c} = ${r * c}`;
+        const counts = Array.from({ length: r }, (_, i) => (i + 1) * c);
+        $("build-skip").textContent = `Count by rows: ${counts.join(", ")}`;
+      }
+    });
+
+    // 2. Turn it
+    const shapes = [[3, 7], [2, 9], [6, 4], [8, 5], [1, 10]];
+    let shapeIndex = 0;
+    const turnGrid = createGrid($("turn-grid"), { maxRows: 10, maxCols: 10 });
+    const turnSvg = $("turn-grid").querySelector("svg");
+    // Move the tiles into a group so they can rotate together around the center.
+    const turner = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    turner.setAttribute("class", "turner");
+    turner.append(...turnSvg.childNodes);
+    turnSvg.appendChild(turner);
+    const guessButtons = document.querySelectorAll("[data-guess]");
+
+    // Center the rectangle so it stays in place while turning.
+    function centerTurner(turned) {
+      const x = (10 - turnGrid.cols) * 5;
+      const y = (10 - turnGrid.rows) * 5;
+      turner.style.transform = `rotate(${turned ? 90 : 0}deg) translate(${x}px, ${y}px)`;
+    }
+    // Only the filled tiles show here, so the turn is easy to follow.
+    function showShape() {
+      const [r, c] = shapes[shapeIndex];
+      turnGrid.set(r, c);
+      for (const tile of turner.children) tile.style.visibility = tile.classList.contains("on") ? "visible" : "hidden";
+      centerTurner(false);
+      turnSvg.setAttribute("aria-label", `${r} rows of ${c} tiles`);
+      $("turn-label").textContent = `${r} × ${c}`;
+      $("turn-feedback").textContent = "";
+      $("turn-feedback").classList.remove("good");
+      guessButtons.forEach((button) => button.setAttribute("aria-pressed", "false"));
+    }
+    guessButtons.forEach((button) => button.addEventListener("click", () => {
+      const [r, c] = shapes[shapeIndex];
+      guessButtons.forEach((other) => other.setAttribute("aria-pressed", String(other === button)));
+      centerTurner(true);
+      turnSvg.setAttribute("aria-label", `${c} rows of ${r} tiles`);
+      $("turn-label").textContent = `${r} × ${c} turns into ${c} × ${r}`;
+      const right = button.dataset.guess === "same";
+      $("turn-feedback").classList.toggle("good", right);
+      $("turn-feedback").textContent = right
+        ? `Yes! Same tiles, just turned. Both make ${r * c}.`
+        : `Look closely: did any tile appear or disappear? Both make ${r * c}.`;
+    }));
+    $("turn-next").addEventListener("click", () => {
+      shapeIndex = (shapeIndex + 1) % shapes.length;
+      showShape();
+    });
+    showShape();
+
+    // 3. Break it apart
+    const splitRows = 6, splitCols = 8;
+    let cut = 5;
+    const splitGrid = createGrid($("split-grid"), { maxRows: splitRows, maxCols: splitCols, rows: splitRows, cols: splitCols });
+    const cutStepper = createStepper($("split-controls"), (step) => { cut += step; showCut(); });
+    function showCut() {
+      const rest = splitCols - cut;
+      splitGrid.split(cut);
+      cutStepper.show(`cut after ${cut}`, cut, 1, splitCols - 1);
+      $("split-equation").innerHTML =
+        `${splitRows} × ${splitCols}<br>` +
+        `= <span class="blue">${splitRows} × ${cut}</span> + <span class="orange">${splitRows} × ${rest}</span><br>` +
+        `= <span class="blue">${splitRows * cut}</span> + <span class="orange">${splitRows * rest}</span> = ${splitRows * splitCols}`;
+    }
+    showCut();
+
+    // 4. Find every rectangle
+    const targets = [6, 7, 9, 12];
+    let target = 12;
+    const found = {}; // target -> set of shortest side lengths found
+
+    const findGrid = builder("find", 2, 3, {
+      onChange(r, c) {
+        $("find-equation").textContent = `${r} × ${c} = ${r * c}`;
+        $("find-feedback").textContent = "";
+        $("find-feedback").classList.remove("good");
+      }
+    });
+
+    const waysFor = (n) => Array.from({ length: n }, (_, i) => i + 1).filter((a) => a * a <= n && n % a === 0);
+
+    function progress() {
+      const have = [...(found[target] || [])].sort((a, b) => a - b);
+      const total = waysFor(target).length;
+      const list = have.map((a) => `${a} × ${target / a}`).join(", ");
+      const head = have.length === total ? `You found all of them for ${target}!` : `Found ${have.length} of ${total} for ${target}.`;
+      return list ? `${head} ${list}` : head;
+    }
+
+    function check() {
+      const { rows, cols } = findGrid;
+      const area = rows * cols;
+      const feedback = $("find-feedback");
+      let message;
+      if (area !== target) {
+        message = `That uses ${area} tiles. You need ${area < target ? target - area + " more" : area - target + " fewer"}.`;
+      } else {
+        const set = (found[target] ||= new Set());
+        const side = Math.min(rows, cols);
+        message = set.has(side) ? `You already have that one. ${progress()}` : (set.add(side), progress());
+      }
+      feedback.classList.toggle("good", area === target);
+      feedback.textContent = message;
+    }
+    $("find-check").addEventListener("click", check);
+
+    for (const n of targets) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = n;
+      button.setAttribute("aria-pressed", String(n === target));
+      button.addEventListener("click", () => {
+        target = n;
+        [...$("targets").children].forEach((other) => other.setAttribute("aria-pressed", String(other === button)));
+        $("find-feedback").classList.remove("good");
+        $("find-feedback").textContent = progress();
+      });
+      $("targets").appendChild(button);
+    }
+    $("find-feedback").textContent = progress();
+  </script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Math Lessons</title>
+  <link rel="stylesheet" href="shared/style.css">
+</head>
+<body>
+  <main>
+    <h1>Math you can see</h1>
+    <p>Play with an idea first. Learn its name after. Start anywhere, or follow the lines from top to bottom.</p>
+    <div class="map" id="map"></div>
+  </main>
+
+  <script src="shared/lessons.js"></script>
+  <script>
+    const map = document.getElementById("map");
+    const byId = Object.fromEntries(LESSONS.map((lesson) => [lesson.id, lesson]));
+    // A lesson sits one level below the deepest lesson it needs.
+    const depth = (lesson) => lesson.needs.length ? 1 + Math.max(...lesson.needs.map((id) => depth(byId[id]))) : 0;
+
+    const levels = [];
+    const nodes = {};
+    for (const lesson of LESSONS) {
+      const node = document.createElement(lesson.ready ? "a" : "div");
+      node.className = lesson.ready ? "node" : "node soon";
+      if (lesson.ready) node.href = `lessons/${lesson.id}/index.html`;
+      const title = document.createElement("strong");
+      title.textContent = lesson.title;
+      const blurb = document.createElement("span");
+      blurb.textContent = lesson.ready ? lesson.blurb : `${lesson.blurb} (coming soon)`;
+      node.append(title, blurb);
+      nodes[lesson.id] = node;
+      (levels[depth(lesson)] ||= []).push(node);
+    }
+    for (const level of levels) {
+      const row = document.createElement("div");
+      row.className = "level";
+      row.append(...level);
+      map.appendChild(row);
+    }
+
+    const NS = "http://www.w3.org/2000/svg";
+    const lines = document.createElementNS(NS, "svg");
+    lines.setAttribute("aria-hidden", "true");
+    map.prepend(lines);
+
+    function drawLines() {
+      lines.replaceChildren();
+      const origin = map.getBoundingClientRect();
+      for (const lesson of LESSONS) {
+        for (const id of lesson.needs) {
+          const from = nodes[id].getBoundingClientRect();
+          const to = nodes[lesson.id].getBoundingClientRect();
+          const x1 = from.left + from.width / 2 - origin.left;
+          const y1 = from.bottom - origin.top;
+          const x2 = to.left + to.width / 2 - origin.left;
+          const y2 = to.top - origin.top;
+          const mid = (y1 + y2) / 2;
+          const path = document.createElementNS(NS, "path");
+          path.setAttribute("d", `M ${x1} ${y1} C ${x1} ${mid}, ${x2} ${mid}, ${x2} ${y2}`);
+          lines.appendChild(path);
+        }
+      }
+    }
+    new ResizeObserver(drawLines).observe(map);
+  </script>
+</body>
+</html>
