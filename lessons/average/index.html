@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Averages</title>
+  <link rel="stylesheet" href="../../shared/style.css">
+</head>
+<body>
+  <main>
+    <nav class="top"><a href="../../index.html">← All lessons</a></nav>
+    <h1>Averages</h1>
+    <p>Five friends have 2, 7, 3, 8 and 5 stickers. If they share them out so everyone has the same, how many does each friend get?</p>
+
+    <section class="card">
+      <h2>1. Even them out</h2>
+      <p>Tap a tower to pick up its top cube. Then tap another tower to put it there. Make every tower the same height.</p>
+      <div class="towers" id="towers"></div>
+      <p class="big" id="towers-total" aria-live="polite"></p>
+      <p class="feedback" id="towers-feedback" aria-live="polite"></p>
+      <div class="controls"><button type="button" id="towers-new">New towers</button></div>
+      <p><strong>Try this:</strong> before you move anything, guess the height they will all end up. How could you know without moving cubes?</p>
+    </section>
+
+    <section class="card">
+      <h2>2. The quick way</h2>
+      <p>Moving cubes takes a long time. The quick way: <strong>add them all up, then share the total equally</strong>.</p>
+      <p class="big" id="quick-question"></p>
+      <p>What is the average? Guess first!</p>
+      <div class="controls" id="quick-choices"></div>
+      <div id="quick-chart"></div>
+      <p class="feedback" id="quick-feedback" aria-live="polite"></p>
+      <div class="controls"><button type="button" id="quick-next">Try another</button></div>
+    </section>
+
+    <section class="card">
+      <h2>3. Average or middle?</h2>
+      <p>Five kids get pocket money. One kid gets a lot more than the others. Change how much.</p>
+      <div id="middle-chart"></div>
+      <div class="controls" id="middle-controls"></div>
+      <p class="big" id="middle-values" aria-live="polite"></p>
+      <p class="feedback" id="middle-story"></p>
+      <p><strong>Try this:</strong> give the last kid $50. Which number changes a lot? Which one tells you more about a typical kid?</p>
+    </section>
+
+    <section class="card">
+      <h2>4. Challenge: what do you need?</h2>
+      <p class="question" id="need-question"></p>
+      <div id="need-chart"></div>
+      <div class="controls" id="need-controls"></div>
+      <p class="big" id="need-now"></p>
+      <div class="controls"><button type="button" id="need-check">Check</button></div>
+      <p class="feedback" id="need-feedback" aria-live="polite"></p>
+      <div class="controls"><button type="button" id="need-next">Next puzzle</button></div>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>Go deeper (older kids and grown-ups)</summary>
+        <p><strong>Mean:</strong> what we called "the average" is the <em>mean</em>: the total divided by how many there are. It is the height every tower would have if you shared fairly.</p>
+        <p><strong>Balancing:</strong> the extra above the mean always exactly fills the gaps below it. That is why the orange parts fit into the dashed gaps.</p>
+        <p><strong>Median:</strong> line the numbers up in order and take the middle one. With an even count, take halfway between the two middle ones. One huge number pulls the mean a lot but hardly moves the median.</p>
+        <p><strong>Mode:</strong> the number that shows up most often. In 3, 3, 4, 7, 8 the mode is 3.</p>
+        <p><strong>Puzzle:</strong> five numbers have a mean of 6. Four of them are 2, 4, 6 and 8. What is the fifth?</p>
+      </details>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>Tips for the helper</summary>
+        <p>Build towers with real blocks or coins and level them by hand. Then ask for the shortcut. Find averages in daily life: the average of three race times, minutes of reading each day this week. Ask whether one unusual day changes the picture.</p>
+      </details>
+    </section>
+
+    <nav class="card" id="lesson-nav" aria-label="Connected lessons"></nav>
+  </main>
+
+  <script src="../../shared/lessons.js"></script>
+  <script src="../../shared/ui.js"></script>
+  <script>
+    lessonNav("average");
+
+    const NS = "http://www.w3.org/2000/svg";
+    function svgEl(name, attrs = {}) {
+      const el = document.createElementNS(NS, name);
+      for (const [key, value] of Object.entries(attrs)) el.setAttribute(key, value);
+      return el;
+    }
+    const sum = (list) => list.reduce((a, b) => a + b, 0);
+    const mean = (list) => sum(list) / list.length;
+    const round = (n) => Math.round(n * 10) / 10;
+    const money = (n) => (Number.isInteger(n) ? `$${n}` : `$${n.toFixed(2)}`);
+
+    /*
+     * A bar chart with a dashed line at the mean.
+     * extras: parts above the mean turn orange and gaps below it get a dashed outline.
+     * middle: index of a bar to outline (the median).
+     */
+    function chart(host, values, { unit = 12, max = 10, labels = [], extras = false, middle = -1, line = mean(values), lineText = "average" } = {}) {
+      const W = 34, GAP = 12, TOP = 16, BOTTOM = 20;
+      const width = values.length * (W + GAP) + GAP + 54;
+      const height = TOP + max * unit + BOTTOM;
+      const base = TOP + max * unit;
+      const svg = svgEl("svg", { viewBox: `0 0 ${width} ${height}`, width: width * 1.25, class: "bars", role: "img" });
+      const y = (v) => base - v * unit;
+      values.forEach((v, i) => {
+        const x = GAP + i * (W + GAP);
+        const low = extras ? Math.min(v, line) : v;
+        svg.append(svgEl("rect", { class: "bar-fill", x, y: y(low), width: W, height: low * unit }));
+        if (extras && v > line) svg.append(svgEl("rect", { class: "bar-extra", x, y: y(v), width: W, height: (v - line) * unit }));
+        if (extras && v < line) svg.append(svgEl("rect", { class: "bar-gap", x, y: y(line), width: W, height: (line - v) * unit }));
+        if (i === middle) svg.append(svgEl("rect", { class: "bar-middle", x: x - 3, y: y(v) - 3, width: W + 6, height: v * unit + 3 }));
+        const t = svgEl("text", { x: x + W / 2, y: base + 13 });
+        t.textContent = labels[i] ?? v;
+        svg.append(t);
+      });
+      svg.append(svgEl("line", { class: "base", x1: 0, y1: base, x2: width - 54, y2: base }));
+      if (line !== null) {
+        svg.append(svgEl("line", { class: "mean-line", x1: 0, y1: y(line), x2: width - 54, y2: y(line) }));
+        const t = svgEl("text", { class: "mean-text", x: width - 50, y: y(line) });
+        t.textContent = lineText;
+        svg.append(t);
+      }
+      svg.setAttribute("aria-label", `Bars of ${values.join(", ")}${line !== null ? ` with a line at ${round(line)}` : ""}`);
+      host.replaceChildren(svg);
+    }
+
+    // 1. Even them out
+    let towers = [2, 7, 3, 8, 5], held = null;
+    function newTowers() {
+      // Random heights from 1 to 9 whose total shares out evenly among 5.
+      do towers = Array.from({ length: 5 }, () => 1 + Math.floor(Math.random() * 9));
+      while (sum(towers) % 5 || towers.every((h) => h === towers[0]));
+      held = null;
+      showTowers();
+    }
+    function showTowers() {
+      const total = sum(towers), each = total / towers.length;
+      $("towers").replaceChildren(...towers.map((h, i) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "tower";
+        button.setAttribute("aria-pressed", String(held === i));
+        button.setAttribute("aria-label", `Tower ${i + 1}: ${plural(h, "cube")}${held === i ? ", top cube picked up" : ""}`);
+        button.innerHTML = Array.from({ length: h }, (_, k) => `<i${held === i && k === 0 ? ' class="lifted"' : ""}></i>`).join("") + `<b>${h}</b>`;
+        button.addEventListener("click", () => tapTower(i));
+        return button;
+      }));
+      $("towers-total").textContent = `${total} cubes in ${towers.length} towers`;
+      if (towers.every((h) => h === each)) {
+        say("towers-feedback", `Every tower has ${each}! That is the average: ${total} ÷ ${towers.length} = ${each}.`, true);
+      } else {
+        say("towers-feedback", held === null ? "Pick a tower to take a cube from." : `Holding a cube from tower ${held + 1}. Tap another tower to drop it.`);
+      }
+    }
+    function tapTower(i) {
+      if (held === null) {
+        if (towers[i] > 0) held = i;
+      } else if (held === i) {
+        held = null;
+      } else if (towers[i] < 12) {
+        towers[held]--;
+        towers[i]++;
+        held = null;
+      }
+      showTowers();
+      $("towers").children[i].focus();
+    }
+    $("towers-new").addEventListener("click", newTowers);
+    showTowers();
+
+    // 2. The quick way
+    const quick = [
+      { values: [6, 9, 7, 10, 8], options: [8, 10, 40] },
+      { values: [3, 5, 4], options: [4, 5, 12] },
+      { values: [10, 2, 6, 6], options: [6, 2, 24] },
+      { values: [1, 1, 1, 9], options: [3, 1, 5] },
+      { values: [7, 7, 7, 7, 2], options: [6, 7, 2] }
+    ];
+    let quickIndex = 0;
+    function showQuick() {
+      const { values, options } = quick[quickIndex];
+      $("quick-question").textContent = values.join(", ");
+      chart($("quick-chart"), values, { line: null });
+      say("quick-feedback", "");
+      const answer = mean(values);
+      createChoices($("quick-choices"), shuffle(options), (guess) => {
+        chart($("quick-chart"), values, { extras: true });
+        const why = `${values.join(" + ")} = ${sum(values)}. Share among ${values.length}: ${sum(values)} ÷ ${values.length} = ${answer}. The orange extras fill the dashed gaps exactly.`;
+        say("quick-feedback", guess === answer ? `Yes! ${why}` : `Not quite. ${why}`, guess === answer);
+      });
+    }
+    $("quick-next").addEventListener("click", () => { quickIndex = (quickIndex + 1) % quick.length; showQuick(); });
+    showQuick();
+
+    // 3. Average or middle? The last kid's money changes.
+    let rich = 4;
+    const richStepper = createStepper($("middle-controls"), (step) => { rich += step * 2; showMiddle(); });
+    function showMiddle() {
+      richStepper.show(`Last kid: $${rich}`, rich, 4, 50);
+      const values = [2, 3, 3, 4, rich];
+      const m = mean(values);
+      chart($("middle-chart"), values, { unit: 3, max: Math.max(rich, 10), labels: values.map((v) => `$${v}`), middle: 2, line: m });
+      $("middle-values").innerHTML = `Average ${money(m)}<br>Middle $3`;
+      say("middle-story", m > 6
+        ? `Only one kid gets more than ${money(m)}. The average is pulled up by one big number. The middle (lined up in order, the one in the middle) is still $3.`
+        : `Lined up in order, the middle kid (outlined) gets $3. The average is ${money(m)}. Here they are close.`);
+    }
+    showMiddle();
+
+    // 4. What do you need on the last test? Tests are out of 10.
+    const needPuzzles = [
+      { scores: [7, 8, 6, 9], target: 8 },
+      { scores: [5, 5, 5, 5], target: 6 },
+      { scores: [10, 9, 10, 9], target: 9 },
+      { scores: [4, 6, 8], target: 7 },
+      { scores: [2, 4, 6, 8], target: 4 }
+    ];
+    let needIndex = 0, last = 5;
+    const lastStepper = createStepper($("need-controls"), (step) => { last += step; showNeedGuess(); });
+    function showNeedGuess() {
+      const { scores, target } = needPuzzles[needIndex];
+      const all = [...scores, last];
+      lastStepper.show(`Last test: ${last}`, last, 0, 10);
+      chart($("need-chart"), all, { line: target, lineText: `goal ${target}`, labels: all.map((v, i) => (i === scores.length ? `${v}?` : v)) });
+      $("need-now").textContent = `Average now: ${round(mean(all))}`;
+      say("need-feedback", "");
+    }
+    function showNeed() {
+      const { scores, target } = needPuzzles[needIndex];
+      $("need-question").textContent = `Your tests so far: ${scores.join(", ")}. What do you need on the next one for an average of ${target}?`;
+      last = 5;
+      showNeedGuess();
+    }
+    $("need-check").addEventListener("click", () => {
+      const { scores, target } = needPuzzles[needIndex];
+      const count = scores.length + 1, needed = target * count, have = sum(scores);
+      const answer = needed - have;
+      if (last === answer) {
+        return say("need-feedback", `Yes! ${count} tests with an average of ${target} make ${count} × ${target} = ${needed} points. You have ${have}, so you need ${needed} − ${have} = ${answer}.`, true);
+      }
+      say("need-feedback", `The average is ${round(mean([...scores, last]))}, not ${target}. ${last < answer ? "Go higher." : "Go lower."}`);
+    });
+    $("need-next").addEventListener("click", () => { needIndex = (needIndex + 1) % needPuzzles.length; showNeed(); });
+    showNeed();
+  </script>
+</body>
+</html>

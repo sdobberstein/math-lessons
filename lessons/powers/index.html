@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Squares & powers</title>
+  <link rel="stylesheet" href="../../shared/style.css">
+</head>
+<body>
+  <main>
+    <nav class="top"><a href="../../index.html">← All lessons</a></nav>
+    <h1>Squares &amp; powers</h1>
+    <p>Would you rather have $1,000 right now, or 1 cent that doubles every day for 30 days?</p>
+
+    <section class="card">
+      <h2>1. Keep doubling</h2>
+      <p>Start with 1 cent. Each day the pile doubles: the <span class="blue">old pile</span> plus a <span class="orange">copy</span> of it.</p>
+      <div class="controls" id="double-controls"></div>
+      <div id="double-picture"></div>
+      <p class="big" id="double-equation" aria-live="polite"></p>
+      <p class="feedback" id="double-story"></p>
+      <p><strong>Try this:</strong> guess which day the pile first beats $1,000. Then check.</p>
+    </section>
+
+    <section class="card">
+      <h2>2. Square numbers</h2>
+      <p>A <strong>square number</strong> is the tiles in a square: 3 rows of 3, 4 rows of 4. We write 4 × 4 as 4<sup>2</sup>, said "4 squared".</p>
+      <div id="square-picture"></div>
+      <div class="controls" id="square-controls"></div>
+      <p class="big" id="square-equation" aria-live="polite"></p>
+      <p class="feedback" id="square-story"></p>
+      <p><strong>Try this:</strong> write down the <span class="orange">orange</span> amount for each size. What pattern do you see?</p>
+    </section>
+
+    <section class="card">
+      <h2>3. Which is bigger?</h2>
+      <p>The small raised number says how many times to multiply. 2<sup>3</sup> means 2 × 2 × 2, not 2 × 3. Guess first!</p>
+      <p class="big" id="pair-question"></p>
+      <div class="controls" id="pair-choices"></div>
+      <p class="big" id="pair-answer"></p>
+      <p class="feedback" id="pair-feedback" aria-live="polite"></p>
+      <div class="controls"><button type="button" id="pair-next">Try another</button></div>
+    </section>
+
+    <section class="card">
+      <h2>4. Challenge: same number, different powers</h2>
+      <p>Pick a number. Choose a base (the big number) and a power (the small raised one) to make it. Find every way!</p>
+      <div class="controls" id="make-targets"></div>
+      <div class="controls" id="make-controls"></div>
+      <p class="big" id="make-now"></p>
+      <div class="controls"><button type="button" id="make-check">Check</button></div>
+      <p class="feedback" id="make-feedback" aria-live="polite"></p>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>Go deeper (older kids and grown-ups)</summary>
+        <p><strong>Powers:</strong> in 2<sup>5</sup>, 2 is the <em>base</em> and 5 is the <em>exponent</em> or <em>power</em>. It means five 2s multiplied together.</p>
+        <p><strong>Powers of ten:</strong> 10<sup>3</sup> = 1,000: a 1 followed by three zeros. Each place in Tens &amp; ones is worth a power of ten.</p>
+        <p><strong>Squares and the mystery side:</strong> the big square tile in Rectangles with a mystery side is <i class="var">x</i><sup>2</sup>, an <i class="var">x</i> by <i class="var">x</i> square.</p>
+        <p><strong>Odd numbers:</strong> 1 + 3 + 5 + 7 = 16 = 4<sup>2</sup>. Adding the first <i class="var">n</i> odd numbers always makes <i class="var">n</i><sup>2</sup>. The orange L shapes show why.</p>
+        <p><strong>Puzzle:</strong> 2<sup>4</sup> = 16, 2<sup>3</sup> = 8, 2<sup>2</sup> = 4, 2<sup>1</sup> = 2. Each step down halves. So what should 2<sup>0</sup> be?</p>
+      </details>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>Tips for the helper</summary>
+        <p>Fold a sheet of paper in half again and again and count the layers. Build squares with coins or blocks. The most common slip is reading 3<sup>2</sup> as 3 × 2. Say "3 times itself" or "3, two times over" out loud.</p>
+      </details>
+    </section>
+
+    <nav class="card" id="lesson-nav" aria-label="Connected lessons"></nav>
+  </main>
+
+  <script src="../../shared/lessons.js"></script>
+  <script src="../../shared/ui.js"></script>
+  <script>
+    lessonNav("powers");
+
+    const NS = "http://www.w3.org/2000/svg";
+    function svgEl(name, attrs = {}) {
+      const el = document.createElementNS(NS, name);
+      for (const [key, value] of Object.entries(attrs)) el.setAttribute(key, value);
+      return el;
+    }
+    const big = (n) => n.toLocaleString("en-US");
+    const power = (b, e) => `${b}<sup>${e}</sup>`;
+    // b × b × … written out, or shortened when there are too many.
+    const writeOut = (b, e) => (e <= 8 ? Array(e).fill(b).join(" × ") : `${b} × ${b} × … × ${b} (${e} of them)`);
+    const dollars = (cents) => `$${(cents / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+    // Draws rows × cols tiles at a fixed size. isNew(r, c) picks the orange ones.
+    function tiles(host, rows, cols, isNew, label, scale = 1.6) {
+      const U = 9;
+      const svg = svgEl("svg", { viewBox: `0 0 ${cols * U} ${rows * U}`, width: cols * U * scale, class: "tiles", role: "img", "aria-label": label });
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          svg.append(svgEl("rect", { x: c * U + 0.5, y: r * U + 0.5, width: U - 1, height: U - 1, rx: 1.2, class: isNew(r, c) ? "new" : "" }));
+        }
+      }
+      host.replaceChildren(svg);
+    }
+
+    // 1. Keep doubling
+    let day = 5;
+    const dayStepper = createStepper($("double-controls"), (step) => { day += step; showDouble(); });
+    function showDouble() {
+      dayStepper.show(`Day ${day}`, day, 0, 30);
+      const cents = 2 ** day;
+      if (day <= 10) {
+        const rows = 2 ** Math.floor(day / 2), cols = 2 ** Math.ceil(day / 2);
+        // An odd day doubled the columns, an even day doubled the rows.
+        const isNew = (r, c) => day > 0 && (day % 2 ? c >= cols / 2 : r >= rows / 2);
+        tiles($("double-picture"), rows, cols, isNew, `${big(cents)} tiles: half old pile, half new copy`);
+      } else {
+        $("double-picture").innerHTML = '<p class="muted-text" style="text-align:center">Too many to draw now!</p>';
+      }
+      $("double-equation").innerHTML = day === 0 ? "1 cent" : `${power(2, day)} = ${big(cents)} ${cents === 1 ? "cent" : "cents"}`;
+      const times = day === 0 ? "Nothing doubled yet." : `1 × ${writeOut(2, day)} = ${big(cents)}`;
+      const worth = cents >= 100 ? ` That is ${dollars(cents)}.` : "";
+      const compare = cents > 100000 ? " More than $1,000!" : "";
+      say("double-story", `${times}.${worth}${compare}`, cents > 100000);
+    }
+    showDouble();
+
+    // 2. Square numbers: the last square in blue, the new L in orange.
+    let side = 4;
+    const sideStepper = createStepper($("square-controls"), (step) => { side += step; showSquare(); });
+    function showSquare() {
+      sideStepper.show(`${side} by ${side}`, side, 1, 10);
+      tiles($("square-picture"), side, side, (r, c) => r === side - 1 || c === side - 1, `A ${side} by ${side} square of tiles`, 3);
+      $("square-equation").innerHTML = `${power(side, 2)} = ${side} × ${side} = ${side * side}`;
+      const last = side - 1;
+      say("square-story", side === 1
+        ? "The smallest square is one tile."
+        : `The ${last} by ${last} square has ${last * last}. The orange L adds ${2 * side - 1}: ${last * last} + ${2 * side - 1} = ${side * side}.`);
+    }
+    showSquare();
+
+    // 3. Which is bigger? Each pair is [[base, power], [base, power]].
+    const pairs = [[[2, 5], [5, 2]], [[2, 3], [3, 2]], [[2, 4], [4, 2]], [[3, 4], [4, 3]], [[1, 10], [10, 1]], [[2, 10], [10, 3]]];
+    let pairIndex = 0;
+    function showPair() {
+      const [[a, m], [b, n]] = pairs[pairIndex];
+      const left = a ** m, right = b ** n;
+      $("pair-question").innerHTML = `${power(a, m)} or ${power(b, n)}?`;
+      $("pair-answer").replaceChildren();
+      say("pair-feedback", "");
+      const answer = left > right ? "left" : right > left ? "right" : "same";
+      const options = [
+        { label: `${power(a, m)} is bigger`, value: "left" },
+        { label: `${power(b, n)} is bigger`, value: "right" },
+        { label: "They are the same", value: "same" }
+      ];
+      createChoices($("pair-choices"), options, (guess) => {
+        $("pair-answer").innerHTML = `${power(a, m)} = ${big(left)}<br>${power(b, n)} = ${big(right)}`;
+        const work = `${power(a, m)} = ${writeOut(a, m)} and ${power(b, n)} = ${writeOut(b, n)}.`;
+        say("pair-feedback", guess === answer ? `Yes! ${work}` : `Look again: ${work}`, guess === answer);
+      });
+    }
+    $("pair-next").addEventListener("click", () => { pairIndex = (pairIndex + 1) % pairs.length; showPair(); });
+    showPair();
+
+    // 4. Same number, different powers. Bases 2 to 10, powers 1 to 10.
+    const targets = [64, 81, 256];
+    let target = 64;
+    const found = {};
+    const ways = (t) => {
+      const list = [];
+      for (let b = 2; b <= 10; b++) for (let e = 2; e <= 10; e++) if (b ** e === t) list.push([b, e]);
+      return list;
+    };
+    const make = { base: 2, exp: 2 };
+    const baseStepper = createStepper($("make-controls"), (step) => { make.base += step; showMake(); });
+    const expStepper = createStepper($("make-controls"), (step) => { make.exp += step; showMake(); });
+    function showMake() {
+      baseStepper.show(`base ${make.base}`, make.base, 2, 10);
+      expStepper.show(`power ${make.exp}`, make.exp, 1, 10);
+      const value = make.base ** make.exp;
+      $("make-now").innerHTML = `${power(make.base, make.exp)} = ${big(value)}`;
+      say("make-feedback", make.exp > 1 ? writeOut(make.base, make.exp) : "A power of 1 is just the base.");
+    }
+    function progress() {
+      const have = ways(target).filter(([b, e]) => found[target]?.has(`${b}^${e}`));
+      const total = ways(target).length;
+      const head = have.length === total ? `You found every way to make ${target}!` : `Found ${have.length} of ${total} ways to make ${target}.`;
+      return `${head} ${have.map(([b, e]) => power(b, e)).join(", ")}`;
+    }
+    $("make-check").addEventListener("click", () => {
+      const value = make.base ** make.exp;
+      if (value !== target) {
+        return say("make-feedback", `That makes ${big(value)}, not ${target}. ${value < target ? "Go bigger." : "Too big."}`);
+      }
+      if (make.exp === 1) return say("make-feedback", "That works, but a power of 1 is too easy! Try a power of 2 or more.");
+      const set = (found[target] ||= new Set());
+      const key = `${make.base}^${make.exp}`;
+      const repeat = set.has(key);
+      set.add(key);
+      say("make-feedback", repeat ? `You already have that one. ${progress()}` : progress(), true);
+    });
+    showMake();
+    createChoices($("make-targets"), targets.map((t) => ({ label: `Make ${t}`, value: t })), (t) => { target = t; say("make-feedback", progress()); }, target);
+    say("make-feedback", progress());
+  </script>
+</body>
+</html>

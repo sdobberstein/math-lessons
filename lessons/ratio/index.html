@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ratios</title>
+  <link rel="stylesheet" href="../../shared/style.css">
+</head>
+<body>
+  <main>
+    <nav class="top"><a href="../../index.html">← All lessons</a></nav>
+    <h1>Ratios</h1>
+    <p>2 cans of blue paint and 3 cans of yellow make a nice green. You need a lot more of that green. If you use 4 cans of blue, how much yellow do you need?</p>
+
+    <section class="card">
+      <h2>1. Mix the same color</h2>
+      <p>Add cans of <span class="blue">blue</span> and <span class="yellow-text">yellow</span> until your color matches the target.</p>
+      <div class="pair">
+        <div><div class="swatch" id="mix-target"></div><p id="mix-target-label"></p></div>
+        <div><div class="swatch" id="mix-yours"></div><p id="mix-yours-label"></p></div>
+      </div>
+      <div class="mix-meter" id="mix-meter" aria-hidden="true"></div>
+      <div class="pile" id="mix-cans" aria-hidden="true"></div>
+      <div class="controls" id="mix-controls"></div>
+      <p class="feedback" id="mix-feedback" aria-live="polite"></p>
+      <div class="controls"><button type="button" id="mix-next">New target</button></div>
+      <p><strong>Try this:</strong> find two different mixes that both match. What do they have in common?</p>
+    </section>
+
+    <section class="card">
+      <h2>2. For every</h2>
+      <p>Lemonade: <strong>2 lemons for every 3 cups of water</strong>. Make more batches and watch both numbers grow together.</p>
+      <div class="frames" id="batch-picture"></div>
+      <div class="controls" id="batch-controls"></div>
+      <table class="rule-table" id="batch-table"></table>
+      <p><strong>Try this:</strong> how many lemons do you need for 18 cups of water? For 30 cups?</p>
+    </section>
+
+    <section class="card">
+      <h2>3. Which is stronger?</h2>
+      <p class="big" id="strong-question"></p>
+      <p>Which juice tastes more of orange? Guess first!</p>
+      <div class="controls" id="strong-choices"></div>
+      <div class="pair" id="strong-picture"></div>
+      <p class="feedback" id="strong-feedback" aria-live="polite"></p>
+      <div class="controls"><button type="button" id="strong-next">Try another</button></div>
+    </section>
+
+    <section class="card">
+      <h2>4. Challenge: scale it up</h2>
+      <p class="question" id="scale-question"></p>
+      <div class="pair">
+        <div><div class="swatch" id="scale-target"></div><p>The recipe</p></div>
+        <div><div class="swatch" id="scale-yours"></div><p id="scale-yours-label"></p></div>
+      </div>
+      <div class="mix-meter" id="scale-meter" aria-hidden="true"></div>
+      <div class="controls" id="scale-controls"></div>
+      <div class="controls"><button type="button" id="scale-check">Check</button></div>
+      <p class="feedback" id="scale-feedback" aria-live="polite"></p>
+      <div class="controls"><button type="button" id="scale-next">Next puzzle</button></div>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>Go deeper (older kids and grown-ups)</summary>
+        <p><strong>Ratio:</strong> "2 blue for every 3 yellow" is written 2 : 3. Multiplying both sides by the same number (4 : 6, 6 : 9) gives an <em>equivalent ratio</em>: the same color.</p>
+        <p><strong>Adding doesn't work:</strong> 2 : 3 and 3 : 4 both add one can to each side, but they are different colors. Ratios grow by multiplying, not adding.</p>
+        <p><strong>Unit rate:</strong> 2 lemons for 3 cups is <span class="frac"><span>2</span><span>3</span></span> of a lemon for each cup. Then 18 cups need 18 × <span class="frac"><span>2</span><span>3</span></span> = 12 lemons.</p>
+        <p><strong>Percent is a ratio:</strong> 25% means 25 : 100. On a graph, equivalent ratios all lie on one straight line through 0, like the rules in Rules on a graph.</p>
+        <p><strong>Puzzle:</strong> a class has 3 girls for every 2 boys. There are 25 children. How many are girls?</p>
+      </details>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>Tips for the helper</summary>
+        <p>Mix real paint, juice or play dough, and count scoops. Double and triple recipes together. The most common mistake is adding the same amount to both sides (2 : 3 becomes 4 : 5). Mixing paint shows why that gives a different color.</p>
+      </details>
+    </section>
+
+    <nav class="card" id="lesson-nav" aria-label="Connected lessons"></nav>
+  </main>
+
+  <script src="../../shared/lessons.js"></script>
+  <script src="../../shared/ui.js"></script>
+  <script>
+    lessonNav("ratio");
+
+    const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+    // The color made by b cans of blue and y cans of yellow: green in between, by how much yellow is in the mix.
+    function paint(el, b, y) {
+      if (b + y === 0) {
+        el.style.background = "";
+        el.classList.add("empty");
+        return;
+      }
+      const t = y / (b + y);
+      el.classList.remove("empty");
+      el.style.background = `hsl(${220 - 170 * t} 75% ${38 + 14 * t}%)`;
+    }
+    // A strip from all blue to all yellow, with a mark for the target mix and one for yours.
+    function meter(el, target, yours) {
+      const stops = [0, 0.25, 0.5, 0.75, 1].map((t) => `hsl(${220 - 170 * t} 75% ${38 + 14 * t}%)`).join(", ");
+      const mark = (t, html, cls) => (t === null ? "" : `<span class="meter-mark ${cls}" style="left:${t * 100}%">${html}</span>`);
+      el.innerHTML = `<div class="meter-bar" style="background: linear-gradient(to right, ${stops})"></div>`
+        + mark(target, "target<br>▼", "target") + mark(yours, "▲<br>yours", "yours");
+    }
+    const share = (b, y) => (b + y ? y / (b + y) : null);
+    const cans = (b, y) => '<i class="dot"></i>'.repeat(b) + '<i class="dot yellow"></i>'.repeat(y);
+
+    // 1. Mix the same color
+    const mixTargets = [[2, 3], [1, 3], [3, 2], [1, 1], [3, 1]];
+    let mixIndex = 0;
+    const mix = { b: 1, y: 1 };
+    const blueStepper = createStepper($("mix-controls"), (step) => { mix.b += step; showMix(); });
+    const yellowStepper = createStepper($("mix-controls"), (step) => { mix.y += step; showMix(); });
+    function showMix() {
+      const [tb, ty] = mixTargets[mixIndex];
+      blueStepper.show(`${mix.b} blue`, mix.b, 0, 12);
+      yellowStepper.show(`${mix.y} yellow`, mix.y, 0, 12);
+      paint($("mix-target"), tb, ty);
+      paint($("mix-yours"), mix.b, mix.y);
+      $("mix-target-label").textContent = `Target: ${tb} blue : ${ty} yellow`;
+      $("mix-yours-label").textContent = `Yours: ${mix.b} blue : ${mix.y} yellow`;
+      $("mix-cans").innerHTML = cans(mix.b, mix.y);
+      meter($("mix-meter"), share(tb, ty), share(mix.b, mix.y));
+      if (mix.b + mix.y === 0) return say("mix-feedback", "Add some paint.");
+      const left = mix.b * ty, right = mix.y * tb;
+      if (left === right) {
+        const k = mix.b / tb;
+        return say("mix-feedback", k === 1 ? "Same color! That is the recipe itself." : `Same color! ${mix.b} : ${mix.y} is ${tb} : ${ty} with every number times ${k}.`, true);
+      }
+      say("mix-feedback", left > right ? "Too blue. Add yellow, or take away blue." : "Too yellow. Add blue, or take away yellow.");
+    }
+    $("mix-next").addEventListener("click", () => { mixIndex = (mixIndex + 1) % mixTargets.length; mix.b = 1; mix.y = 1; showMix(); });
+    showMix();
+
+    // 2. For every: 2 lemons for 3 cups of water
+    let batches = 2;
+    const batchStepper = createStepper($("batch-controls"), (step) => { batches += step; showBatches(); });
+    function showBatches() {
+      batchStepper.show(`${batches} batch${batches === 1 ? "" : "es"}`, batches, 1, 6);
+      $("batch-picture").innerHTML = Array.from({ length: batches }, () =>
+        `<div class="batch" role="img" aria-label="2 lemons and 3 cups">${'<i class="dot yellow"></i>'.repeat(2)}<br>${'<i class="dot cup"></i>'.repeat(3)}</div>`).join("");
+      const cols = Array.from({ length: batches }, (_, i) => i + 1);
+      $("batch-table").innerHTML =
+        `<tr><th>Batches</th>${cols.map((n) => `<td>${n}</td>`).join("")}</tr>` +
+        `<tr><th>Lemons</th>${cols.map((n) => `<td>${2 * n}</td>`).join("")}</tr>` +
+        `<tr><th>Cups of water</th>${cols.map((n) => `<td>${3 * n}</td>`).join("")}</tr>`;
+    }
+    showBatches();
+
+    // 3. Which is stronger? [scoops, cups of water] for juice A and juice B.
+    const juices = [[[2, 3], [3, 5]], [[1, 2], [2, 4]], [[3, 4], [5, 8]], [[1, 3], [2, 5]], [[4, 6], [2, 3]], [[2, 5], [1, 2]]];
+    let juiceIndex = 0;
+    const glass = (scoops, water) => `<div class="pile">${'<i class="dot scoop"></i>'.repeat(scoops)}${'<i class="dot cup"></i>'.repeat(water)}</div>`;
+    function showJuice() {
+      const [[sa, wa], [sb, wb]] = juices[juiceIndex];
+      $("strong-question").innerHTML = `A: ${sa} scoops in ${wa} cups<br>B: ${sb} scoops in ${wb} cups`;
+      $("strong-picture").innerHTML = `<div><strong>A</strong>${glass(sa, wa)}</div><div><strong>B</strong>${glass(sb, wb)}</div>`;
+      say("strong-feedback", "");
+      const answer = sa * wb > sb * wa ? "A" : sa * wb < sb * wa ? "B" : "same";
+      const options = [{ label: "A is stronger", value: "A" }, { label: "B is stronger", value: "B" }, { label: "They taste the same", value: "same" }];
+      createChoices($("strong-choices"), options, (guess) => {
+        // Make both juices with the same amount of water, then compare scoops.
+        const water = (wa * wb) / gcd(wa, wb);
+        const ka = water / wa, kb = water / wb;
+        $("strong-picture").innerHTML =
+          `<div><strong>A${ka > 1 ? ` × ${ka}` : ""}</strong>${glass(sa * ka, water)}<p>${sa * ka} scoops in ${water} cups</p></div>` +
+          `<div><strong>B${kb > 1 ? ` × ${kb}` : ""}</strong>${glass(sb * kb, water)}<p>${sb * kb} scoops in ${water} cups</p></div>`;
+        const verdict = answer === "same" ? "the same scoops, so they taste the same" : `${answer === "A" ? "A" : "B"} has more scoops, so it is stronger`;
+        const why = `Make both with ${water} cups of water: ${verdict}.`;
+        say("strong-feedback", guess === answer ? `Yes! ${why}` : `Not quite. ${why}`, guess === answer);
+      });
+    }
+    $("strong-next").addEventListener("click", () => { juiceIndex = (juiceIndex + 1) % juices.length; showJuice(); });
+    showJuice();
+
+    // 4. Scale it up. One side is given; find the other.
+    const scalePuzzles = [
+      { ratio: [2, 3], blue: 8 },
+      { ratio: [1, 4], yellow: 20 },
+      { ratio: [3, 2], blue: 9 },
+      { ratio: [5, 3], yellow: 9 },
+      { ratio: [3, 4], blue: 12 }
+    ];
+    let scaleIndex = 0, guess = 0;
+    const guessStepper = createStepper($("scale-controls"), (step) => { guess += step; showScaleGuess(); });
+    function current() {
+      const { ratio: [rb, ry], blue, yellow } = scalePuzzles[scaleIndex];
+      const findYellow = blue !== undefined;
+      return { rb, ry, findYellow, given: findYellow ? blue : yellow, answer: findYellow ? (blue * ry) / rb : (yellow * rb) / ry };
+    }
+    function showScaleGuess() {
+      const { rb, ry, findYellow, given } = current();
+      guessStepper.show(`${guess} ${findYellow ? "yellow" : "blue"}`, guess, 0, 30);
+      const [b, y] = findYellow ? [given, guess] : [guess, given];
+      paint($("scale-yours"), b, y);
+      $("scale-yours-label").textContent = `Yours: ${b} blue : ${y} yellow`;
+      meter($("scale-meter"), share(rb, ry), share(b, y));
+      say("scale-feedback", "");
+    }
+    function showScale() {
+      const { rb, ry, findYellow, given } = current();
+      $("scale-question").textContent = `Recipe ${rb} blue : ${ry} yellow. You have ${given} ${findYellow ? "blue" : "yellow"}. How much ${findYellow ? "yellow" : "blue"}?`;
+      paint($("scale-target"), rb, ry);
+      guess = 0;
+      showScaleGuess();
+    }
+    $("scale-check").addEventListener("click", () => {
+      const { rb, ry, findYellow, given, answer } = current();
+      const k = given / (findYellow ? rb : ry);
+      const why = `${given} is ${findYellow ? rb : ry} × ${k}, so multiply the other side by ${k} too: ${findYellow ? ry : rb} × ${k} = ${answer}.`;
+      if (guess === answer) return say("scale-feedback", `Same color! ${why}`, true);
+      const added = given - (findYellow ? rb : ry);
+      if (guess === (findYellow ? ry : rb) + added) {
+        return say("scale-feedback", `That adds ${added} to both sides. Look at the colors: they don't match! A ratio grows by multiplying.`);
+      }
+      say("scale-feedback", guess < answer ? "Not enough yet. Compare the two colors." : "Too much. Compare the two colors.");
+    });
+    $("scale-next").addEventListener("click", () => { scaleIndex = (scaleIndex + 1) % scalePuzzles.length; showScale(); });
+    showScale();
+  </script>
+</body>
+</html>

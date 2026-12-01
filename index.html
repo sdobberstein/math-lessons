@@ -68,11 +68,25 @@
           const mid = (y1 + y2) / 2;
           const path = document.createElementNS(NS, "path");
           path.setAttribute("d", `M ${x1} ${y1} C ${x1} ${mid}, ${x2} ${mid}, ${x2} ${y2}`);
+          path.dataset.to = lesson.id;
           lines.appendChild(path);
         }
       }
     }
     new ResizeObserver(drawLines).observe(map);
+
+    // Pointing at a lesson lights up the lessons it builds on, including the "Also uses" ones.
+    function highlight(id) {
+      const needs = id ? byId[id].needs : [];
+      for (const [other, node] of Object.entries(nodes)) node.classList.toggle("needed", needs.includes(other));
+      for (const path of lines.children) path.classList.toggle("lit", path.dataset.to === id);
+    }
+    for (const [id, node] of Object.entries(nodes)) {
+      node.addEventListener("mouseenter", () => highlight(id));
+      node.addEventListener("mouseleave", () => highlight(null));
+      node.addEventListener("focus", () => highlight(id));
+      node.addEventListener("blur", () => highlight(null));
+    }
   </script>
 </body>
 </html>

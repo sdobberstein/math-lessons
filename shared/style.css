@@ -8,6 +8,7 @@
   --orange: #e8890c;
   --good: #1d7a46;
   --empty: #ece9e1;
+  --yellow: #e0ad00;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -21,6 +22,7 @@
     --orange: #f5a53c;
     --good: #5fd08f;
     --empty: #2a2f3d;
+    --yellow: #f2c94c;
   }
 }
 
@@ -283,3 +285,93 @@ a.node:hover { transform: translateY(-2px); }
 @media (prefers-reduced-motion: reduce) { .spinner .arrow { transition: none; } }
 /* Bars of 20 pieces: a thicker line every 2 pieces marks each 10%. */
 .tenths .bar i:nth-child(odd):not(:first-child) { border-left-width: 4px; }
+
+/* Dividing fractions: scoops along a bar */
+.ruler { display: block; width: 100%; max-width: 30rem; margin: 0 auto; }
+.ruler .s0 { fill: var(--blue); }
+.ruler .s1 { fill: var(--orange); }
+.ruler .rest { fill: var(--empty); }
+.ruler .unit { stroke: var(--card); stroke-width: 1; stroke-dasharray: 3 3; }
+.ruler .cut { stroke: var(--card); stroke-width: 3; }
+.ruler .whole { stroke: var(--ink); stroke-width: 3; }
+.ruler .outline { fill: none; stroke: var(--ink); stroke-width: 2; }
+.ruler text { font-size: 15px; font-weight: 700; text-anchor: middle; dominant-baseline: middle; }
+.ruler .on-s0 { fill: #fff; }
+.ruler .on-s1 { fill: #1f2430; }
+.ruler .on-rest { fill: var(--muted); }
+.ruler .tick { fill: var(--muted); font-weight: 400; font-size: 13px; }
+
+/* Squares & powers */
+.tiles { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+.tiles rect { fill: var(--blue); }
+.tiles rect.new { fill: var(--orange); }
+
+/* Ratios */
+.yellow-text { background: var(--yellow); color: #1f2430; font-weight: 700; padding: 0 0.25em; border-radius: 0.3em; }
+.dot.yellow { background: var(--yellow); }
+.dot.cup { background: var(--blue); border-radius: 20%; }
+.dot.scoop { background: var(--orange); }
+.swatch { height: 4.5rem; margin: 0 auto; border: 2px solid var(--ink); border-radius: 1rem; }
+.swatch.empty { background: repeating-linear-gradient(45deg, var(--empty) 0 8px, transparent 8px 16px); }
+.pair .pile { margin: 0.5rem 0; }
+.batch { padding: 0.5rem 0.6rem; border: 2px solid var(--line); border-radius: 0.75rem; text-align: center; line-height: 1.8; }
+
+/* Averages */
+.towers { display: flex; justify-content: center; align-items: flex-end; gap: 0.5rem; min-height: 15rem; margin: 0.75rem 0; }
+.tower { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; width: 3.25rem; padding: 0.35rem 0.25rem; border-color: var(--line); }
+.tower:hover:not(:disabled), .tower[aria-pressed="true"] { background: transparent; color: var(--ink); }
+.tower[aria-pressed="true"] { border-color: var(--orange); border-width: 3px; }
+.tower i { display: block; width: 2rem; height: 1rem; border-radius: 0.2rem; background: var(--blue); }
+.tower i.lifted { background: var(--orange); transform: translateY(-0.4rem); }
+.tower b { margin-top: 0.2rem; font-size: 1rem; }
+.bars { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+.bars .bar-fill { fill: var(--blue); }
+.bars .bar-extra { fill: var(--orange); }
+.bars .bar-gap { fill: none; stroke: var(--orange); stroke-width: 2; stroke-dasharray: 4 3; }
+.bars .bar-middle { fill: none; stroke: var(--ink); stroke-width: 2.5; }
+.bars .base { stroke: var(--ink); stroke-width: 2; }
+.bars .mean-line { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 6 4; }
+.bars text { fill: var(--muted); font-size: 12px; text-anchor: middle; }
+.bars .mean-text { fill: var(--ink); font-weight: 700; text-anchor: start; dominant-baseline: middle; }
+
+/* Circles */
+.wheel-picture { display: block; width: 100%; max-width: 30rem; margin: 0 auto; overflow: visible; }
+.wheel-picture .ground { stroke: var(--ink); stroke-width: 2; }
+.wheel-picture .tire { fill: var(--empty); stroke: var(--ink); stroke-width: 4; }
+.wheel-picture .across { stroke: var(--blue); stroke-width: 2.5; }
+.wheel-picture .mark { fill: var(--orange); stroke: var(--ink); stroke-width: 1; }
+.wheel-picture .path { stroke: var(--orange); stroke-width: 4; }
+.wheel-picture .s0 { fill: var(--blue); }
+.wheel-picture .s1 { fill: var(--orange); }
+.wheel-picture .bit { fill: var(--muted); }
+.wheel-picture text { font-size: 11px; font-weight: 700; text-anchor: middle; dominant-baseline: middle; }
+.wheel-picture .on-s0 { fill: #fff; }
+.wheel-picture .on-s1 { fill: #1f2430; }
+.wheel-picture .bit-text { fill: var(--muted); text-anchor: start; font-weight: 400; }
+.roller, .spin { transition: transform 1.6s linear; }
+.spin { transform-box: fill-box; transform-origin: center; }
+.wedges { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+.wedges .low { fill: var(--blue); stroke: var(--card); stroke-width: 1; }
+.wedges .high { fill: var(--orange); stroke: var(--card); stroke-width: 1; }
+.wedges .measure { stroke: var(--ink); stroke-width: 1.5; }
+.wedges text { font-size: 11px; fill: var(--ink); text-anchor: middle; dominant-baseline: middle; }
+.wedges .side-text { text-anchor: end; }
+.pizzas { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+.pizzas circle { fill: var(--orange); stroke: #a85a00; stroke-width: 5; }
+.pizzas text { font-size: 12px; fill: var(--ink); text-anchor: middle; }
+@media (prefers-reduced-motion: reduce) { .roller, .spin { transition: none; } }
+.question { font-size: 1.2rem; font-weight: 700; text-align: center; margin: 0.5rem 0; }
+.mix-meter { position: relative; height: 4.6rem; margin: 0.5rem 1.5rem; }
+.meter-bar { position: absolute; top: 1.9rem; left: 0; right: 0; height: 0.9rem; border: 1px solid var(--ink); border-radius: 0.45rem; }
+.meter-mark { position: absolute; transform: translateX(-50%); font-size: 0.8rem; font-weight: 700; line-height: 1; text-align: center; transition: left 0.3s ease; }
+.meter-mark.target { top: 0.1rem; }
+.meter-mark.yours { top: 2.95rem; }
+@media (prefers-reduced-motion: reduce) { .meter-mark { transition: none; } }
+.ruler .on-rest { paint-order: stroke; stroke: var(--empty); stroke-width: 5px; }
+
+/* Home map: pointing at a lesson highlights what it builds on */
+.node { transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease; }
+.node.needed { border-color: var(--orange); box-shadow: 0 0 0 3px color-mix(in srgb, var(--orange) 30%, transparent); background: color-mix(in srgb, var(--orange) 8%, var(--card)); }
+.map svg path { transition: stroke 0.2s ease; }
+.map svg path.lit { stroke: var(--orange); }
+@media (prefers-reduced-motion: reduce) { .node, .map svg path { transition: none; } }

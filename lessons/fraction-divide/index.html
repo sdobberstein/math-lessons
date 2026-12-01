@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dividing fractions</title>
+  <link rel="stylesheet" href="../../shared/style.css">
+</head>
+<body>
+  <main>
+    <nav class="top"><a href="../../index.html">← All lessons</a></nav>
+    <h1>Dividing fractions</h1>
+    <p>You have 3 cups of flour. One batch of pancakes needs <span class="frac"><span>1</span><span>2</span></span> cup. How many batches can you make? More than 3, or fewer?</p>
+
+    <section class="card">
+      <h2>1. How many scoops fit?</h2>
+      <p>Pick how much flour you have and the size of your scoop. Each colored chunk is one scoop. Dividing asks: <strong>how many scoops fit?</strong></p>
+      <div class="controls" id="fit-controls"></div>
+      <div class="controls" id="fit-scoops"></div>
+      <div id="fit-ruler"></div>
+      <p class="big" id="fit-equation" aria-live="polite"></p>
+      <p class="feedback" id="fit-story"></p>
+      <p><strong>Try this:</strong> keep 2 cups. What happens to the answer as the scoop gets smaller?</p>
+    </section>
+
+    <section class="card">
+      <h2>2. More or less?</h2>
+      <p class="big" id="guess-question"></p>
+      <p>Will the answer be more or less than the number you start with? Guess first!</p>
+      <div class="controls" id="guess-choices"></div>
+      <div id="guess-ruler"></div>
+      <p class="feedback" id="guess-feedback" aria-live="polite"></p>
+      <div class="controls"><button type="button" id="guess-next">Try another</button></div>
+    </section>
+
+    <section class="card">
+      <h2>3. Not a perfect fit</h2>
+      <p>Sometimes the last scoop won't fill. The answer is then the full scoops plus a <em>part</em> of a scoop.</p>
+      <div class="controls" id="part-controls"></div>
+      <div class="controls" id="part-scoops"></div>
+      <div id="part-ruler"></div>
+      <p class="big" id="part-equation" aria-live="polite"></p>
+      <p class="feedback" id="part-story"></p>
+      <p class="feedback" id="part-flip"></p>
+      <p><strong>Wonder:</strong> look at the last line each time. Why does turning the scoop fraction upside down and multiplying give the same answer?</p>
+    </section>
+
+    <section class="card">
+      <h2>4. Challenge: many ways to the same answer</h2>
+      <p>Pick an answer. Choose an amount of flour and a scoop so that exactly that many scoops fit. Find every way!</p>
+      <div class="controls" id="find-targets"></div>
+      <div class="controls" id="find-controls"></div>
+      <div class="controls" id="find-scoops"></div>
+      <div id="find-ruler"></div>
+      <p class="big" id="find-now"></p>
+      <div class="controls"><button type="button" id="find-check">Check</button></div>
+      <p class="feedback" id="find-feedback" aria-live="polite"></p>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>Go deeper (older kids and grown-ups)</summary>
+        <p><strong>Why "flip and multiply" works:</strong> a scoop of <span class="frac"><span>1</span><span>4</span></span> fits 4 times into each whole, so 3 ÷ <span class="frac"><span>1</span><span>4</span></span> = 3 × 4. A scoop of <span class="frac"><span>3</span><span>4</span></span> is 3 times bigger, so it fits a third as often: <span class="frac"><span>4</span><span>3</span></span> times into each whole. That is why 3 ÷ <span class="frac"><span>3</span><span>4</span></span> = 3 × <span class="frac"><span>4</span><span>3</span></span>.</p>
+        <p><strong>Same-size pieces:</strong> another way is to cut both into the same pieces first. <span class="frac"><span>3</span><span>4</span></span> ÷ <span class="frac"><span>1</span><span>8</span></span> = <span class="frac"><span>6</span><span>8</span></span> ÷ <span class="frac"><span>1</span><span>8</span></span> = 6, because 6 eighths hold 6 one-eighth scoops.</p>
+        <p><strong>Checking with multiplication:</strong> division runs multiplication backwards. 2 ÷ <span class="frac"><span>3</span><span>4</span></span> = <span class="frac"><span>8</span><span>3</span></span> because <span class="frac"><span>8</span><span>3</span></span> × <span class="frac"><span>3</span><span>4</span></span> = 2.</p>
+        <p><strong>Puzzle:</strong> what is <span class="frac"><span>1</span><span>2</span></span> ÷ <span class="frac"><span>1</span><span>4</span></span>? What about <span class="frac"><span>1</span><span>4</span></span> ÷ <span class="frac"><span>1</span><span>2</span></span>?</p>
+      </details>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>Tips for the helper</summary>
+        <p>Use real measuring cups with rice or water. Ask "how many of these fit in that?" and count the scoops out loud. Many children expect division to always make a number smaller. Let them guess, then count. Keep the words "how many fit" for a long time before teaching "flip and multiply".</p>
+      </details>
+    </section>
+
+    <nav class="card" id="lesson-nav" aria-label="Connected lessons"></nav>
+  </main>
+
+  <script src="../../shared/lessons.js"></script>
+  <script src="../../shared/ui.js"></script>
+  <script src="../../shared/fractions.js"></script>
+  <script>
+    lessonNav("fraction-divide");
+
+    const NS = "http://www.w3.org/2000/svg";
+    function svgEl(name, attrs = {}) {
+      const el = document.createElementNS(NS, name);
+      for (const [key, value] of Object.entries(attrs)) el.setAttribute(key, value);
+      return el;
+    }
+    const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+    // A scoop of p/q, written as a fraction (or a whole number when q is 1).
+    const size = (p, q) => (q === 1 ? `${p}` : frac(p, q));
+    // n/d as a whole number, a fraction or a mixed number, in lowest terms.
+    function mixed(n, d) {
+      const g = gcd(n, d);
+      n /= g; d /= g;
+      const whole = Math.floor(n / d), rest = n % d;
+      if (!rest) return `${whole}`;
+      return `<span class="nowrap">${whole || ""}${frac(rest, d)}</span>`;
+    }
+    const pieceNames = { 1: ["whole", "wholes"], 2: ["half", "halves"], 3: ["third", "thirds"], 4: ["quarter", "quarters"], 5: ["fifth", "fifths"] };
+    const pieces = (n, q) => `${n} ${pieceNames[q][n === 1 ? 0 : 1]}`;
+
+    /*
+     * Draws a cups wholes as a bar cut into pieces of 1/q, grouped into scoops of p pieces.
+     * Full scoops alternate blue and orange and are numbered; a part scoop at the end is left pale.
+     */
+    function ruler(host, a, p, q) {
+      const W = 320, H = 46, TOP = 4, n = a * q, u = W / n;
+      const full = Math.floor(n / p), rest = n - full * p;
+      const svg = svgEl("svg", { viewBox: `-12 0 ${W + 24} ${TOP + H + 24}`, class: "ruler", role: "img" });
+      // Labels go on last, so the lines don't cross them.
+      const labels = [];
+      const text = (value, x, y, cls) => {
+        const t = svgEl("text", { x, y, class: cls });
+        t.textContent = value;
+        labels.push(t);
+      };
+      for (let s = 0; s < full; s++) {
+        svg.append(svgEl("rect", { class: s % 2 ? "s1" : "s0", x: s * p * u, y: TOP, width: p * u, height: H }));
+        if (p * u >= 12) text(s + 1, (s + 0.5) * p * u, TOP + H / 2, s % 2 ? "on-s1" : "on-s0");
+      }
+      if (rest) {
+        svg.append(svgEl("rect", { class: "rest", x: full * p * u, y: TOP, width: rest * u, height: H }));
+        const g = gcd(rest, p);
+        if (rest * u >= 22) text(`${rest / g}/${p / g}`, (full * p + rest / 2) * u, TOP + H / 2, "on-rest");
+      }
+      for (let i = 1; i < n; i++) {
+        if (i % q === 0) continue;
+        svg.append(svgEl("line", { class: i % p === 0 && i <= full * p ? "cut" : "unit", x1: i * u, y1: TOP, x2: i * u, y2: TOP + H }));
+      }
+      for (let k = 0; k <= a; k++) {
+        if (k > 0 && k < a) svg.append(svgEl("line", { class: "whole", x1: k * q * u, y1: TOP - 2, x2: k * q * u, y2: TOP + H + 5 }));
+        text(k, k * q * u, TOP + H + 16, "tick");
+      }
+      svg.append(svgEl("rect", { class: "outline", x: 0, y: TOP, width: W, height: H }));
+      svg.append(...labels);
+      const g = gcd(rest, p);
+      svg.setAttribute("aria-label", `${a} cut into scoops of ${p} ${pieceNames[q][1]}: ${full} full scoops${rest ? ` and ${rest / g} out of ${p / g} of a scoop` : ""}`);
+      host.replaceChildren(svg);
+    }
+
+    // An amount stepper plus scoop buttons. Calls onChange(a, [p, q]).
+    function picker(controls, scoopHost, scoops, a, scoop, max, onChange) {
+      const value = { a, scoop };
+      const stepper = createStepper(controls, (step) => { value.a += step; show(); });
+      function show() {
+        stepper.show(plural(value.a, "cup"), value.a, 1, max);
+        onChange(value.a, value.scoop);
+      }
+      createChoices(scoopHost, scoops.map((s) => ({ label: `${size(...s)} cup scoop`, value: s })), (s) => { value.scoop = s; show(); }, scoop);
+      show();
+      return value;
+    }
+
+    // 1. How many scoops fit?
+    const unitScoops = [[1, 2], [1, 3], [1, 4]];
+    picker($("fit-controls"), $("fit-scoops"), unitScoops, 3, unitScoops[0], 4, (a, [p, q]) => {
+      ruler($("fit-ruler"), a, p, q);
+      $("fit-equation").innerHTML = `${a} ÷ ${size(p, q)} = ${a * q}`;
+      say("fit-story", `Each cup holds ${q} scoops of ${size(p, q)}, so ${plural(a, "cup")} hold${a === 1 ? "s" : ""} ${a} × ${q} = ${a * q} scoops.`);
+    });
+
+    // 2. More or less? Each puzzle is a ÷ p/q.
+    const puzzles = [[6, 2, 1], [6, 1, 2], [4, 1, 1], [2, 1, 4], [3, 3, 4], [2, 4, 1]];
+    let puzzleIndex = 0;
+    function showPuzzle() {
+      const [a, p, q] = puzzles[puzzleIndex];
+      $("guess-question").innerHTML = `${a} ÷ ${size(p, q)}`;
+      $("guess-ruler").replaceChildren();
+      say("guess-feedback", "");
+      const answer = p < q ? "more" : p > q ? "less" : "same";
+      const options = [{ label: `More than ${a}`, value: "more" }, { label: `Less than ${a}`, value: "less" }, { label: `Exactly ${a}`, value: "same" }];
+      createChoices($("guess-choices"), options, (guess) => {
+        ruler($("guess-ruler"), a, p, q);
+        const result = `${a} ÷ ${size(p, q)} = ${mixed(a * q, p)}.`;
+        const why = p < q ? `A piece smaller than 1 fits more than once into each whole, so the answer is bigger than ${a}.`
+          : p > q ? `A piece bigger than 1 fits less than once into each whole, so the answer is smaller than ${a}.`
+          : "A piece of exactly 1 fits once into each whole.";
+        say("guess-feedback", `${guess === answer ? "Yes! " : ""}${result} ${why}`, guess === answer);
+      });
+    }
+    $("guess-next").addEventListener("click", () => { puzzleIndex = (puzzleIndex + 1) % puzzles.length; showPuzzle(); });
+    showPuzzle();
+
+    // 3. Not a perfect fit
+    const bigScoops = [[2, 3], [3, 4], [2, 5], [3, 2]];
+    picker($("part-controls"), $("part-scoops"), bigScoops, 2, bigScoops[1], 4, (a, [p, q]) => {
+      ruler($("part-ruler"), a, p, q);
+      const n = a * q, full = Math.floor(n / p), rest = n % p;
+      $("part-equation").innerHTML = `${a} ÷ ${size(p, q)} = ${mixed(n, p)}`;
+      const each = `${plural(a, "cup")} ${a === 1 ? "is" : "are"} ${pieces(n, q)}, and a scoop is ${pieces(p, q)}.`;
+      say("part-story", rest
+        ? `${each} ${plural(full, "full scoop")} fit${full === 1 ? "s" : ""}. ${pieces(rest, q)} ${rest === 1 ? "is" : "are"} left: ${rest} of the ${p} a scoop needs, so ${frac(rest, p)} of a scoop${full ? " more" : ""}.`
+        : `${each} ${plural(full, "scoop")} fit exactly.`);
+      say("part-flip", `Flip and multiply: ${a} × ${frac(q, p)} = ${frac(n, p)}${n > p || gcd(n, p) > 1 ? ` = ${mixed(n, p)}` : ""}`);
+    });
+
+    // 4. Many ways to the same answer
+    const allScoops = [[1, 2], [1, 3], [1, 4], [2, 3], [3, 4]];
+    const targets = [4, 6, 12];
+    let target = 6;
+    const found = {}; // target -> set of "a p/q" strings
+    const ways = (t) => [1, 2, 3, 4].flatMap((a) => allScoops.filter(([p, q]) => a * q === t * p).map(([p, q]) => [a, p, q]));
+    const find = picker($("find-controls"), $("find-scoops"), allScoops, 1, allScoops[0], 4, (a, [p, q]) => {
+      ruler($("find-ruler"), a, p, q);
+      $("find-now").innerHTML = `${a} ÷ ${size(p, q)} = ${mixed(a * q, p)}`;
+      say("find-feedback", "");
+    });
+    function progress() {
+      const have = ways(target).filter(([a, p, q]) => found[target]?.has(`${a} ${p}/${q}`));
+      const total = ways(target).length;
+      const head = have.length === total ? `You found every way to make ${target}!` : `Found ${have.length} of ${total} ways to make ${target}.`;
+      return `${head} ${have.map(([a, p, q]) => `<span class="nowrap">${a} ÷ ${size(p, q)}</span>`).join(", ")}`;
+    }
+    $("find-check").addEventListener("click", () => {
+      const { a, scoop: [p, q] } = find;
+      if (a * q !== target * p) {
+        return say("find-feedback", `That makes ${mixed(a * q, p)}, not ${target}. ${a * q < target * p ? "You need more scoops: try more flour or a smaller scoop." : "Too many scoops: try less flour or a bigger scoop."}`);
+      }
+      const set = (found[target] ||= new Set());
+      const key = `${a} ${p}/${q}`;
+      const repeat = set.has(key);
+      set.add(key);
+      say("find-feedback", repeat ? `You already have that one. ${progress()}` : progress(), true);
+    });
+    createChoices($("find-targets"), targets.map((t) => ({ label: `Make ${t}`, value: t })), (t) => { target = t; say("find-feedback", progress()); }, target);
+    say("find-feedback", progress());
+  </script>
+</body>
+</html>

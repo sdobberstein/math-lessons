@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Circles</title>
+  <link rel="stylesheet" href="../../shared/style.css">
+</head>
+<body>
+  <main>
+    <nav class="top"><a href="../../index.html">← All lessons</a></nav>
+    <h1>Circles</h1>
+    <p>A wheel rolls around exactly once. How far does it go? More or less than 3 times its width?</p>
+
+    <section class="card">
+      <h2>1. Roll the wheel</h2>
+      <p>Pick a wheel and roll it once. Then lay its width (the <strong>diameter</strong>) along the path again and again.</p>
+      <div class="controls" id="roll-sizes"></div>
+      <div id="roll-picture"></div>
+      <div class="controls"><button type="button" id="roll-go">Roll once</button></div>
+      <p class="feedback" id="roll-story" aria-live="polite"></p>
+      <p><strong>Try this:</strong> roll every wheel. Does a bigger wheel fit more diameters along its path, or the same?</p>
+    </section>
+
+    <section class="card">
+      <h2>2. The circle number</h2>
+      <p class="big" id="around-question"></p>
+      <p>About how far is it all the way around? Guess first!</p>
+      <div class="controls" id="around-choices"></div>
+      <p class="feedback" id="around-feedback" aria-live="polite"></p>
+      <table class="rule-table" id="around-table" hidden></table>
+      <div class="controls"><button type="button" id="around-next">Try another</button></div>
+    </section>
+
+    <section class="card">
+      <h2>3. Cut it into wedges</h2>
+      <p>Cut a circle like a pizza and lay the slices in a row, top, bottom, top, bottom. More slices make a better rectangle.</p>
+      <div class="controls" id="wedge-choices"></div>
+      <div id="wedge-picture"></div>
+      <p class="feedback" id="wedge-story"></p>
+      <p><strong>Wonder:</strong> the rectangle is as tall as the <strong>radius</strong> (half the width) and as long as half the way around. What does that make its area?</p>
+    </section>
+
+    <section class="card">
+      <h2>4. Challenge: pizza puzzles</h2>
+      <p class="question" id="pizza-question"></p>
+      <div class="controls" id="pizza-choices"></div>
+      <div id="pizza-picture"></div>
+      <p class="feedback" id="pizza-feedback" aria-live="polite"></p>
+      <div class="controls"><button type="button" id="pizza-next">Next puzzle</button></div>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>Go deeper (older kids and grown-ups)</summary>
+        <p><strong>Pi:</strong> the distance around any circle (its <em>circumference</em>) divided by its width (its <em>diameter</em>) is always the same number, called <strong>π</strong> ("pi"). π = 3.14159… and its digits never end or repeat.</p>
+        <p><strong>Distance around:</strong> circumference = π × diameter. It is a ratio, like the paint in Ratios: every circle is the same "recipe".</p>
+        <p><strong>Area:</strong> the wedges make a rectangle about π × <i class="var">r</i> long and <i class="var">r</i> tall, so area = π × <i class="var">r</i> × <i class="var">r</i> = π<i class="var">r</i><sup>2</sup>, where <i class="var">r</i> is the radius.</p>
+        <p><strong>Twice as wide:</strong> doubling the width doubles the distance around, but makes the area 4 times as big, just like doubling the sides of a square.</p>
+        <p><strong>Puzzle:</strong> a rope fits snugly around the Earth. You make it 1 meter longer and lift it evenly off the ground. Could a cat crawl under it?</p>
+      </details>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>Tips for the helper</summary>
+        <p>Wrap a string around cans, plates and wheels, then see how many times the width fits along the string. It is always a bit more than 3. Roll a coin along a ruler with a pencil mark on it. Order two pizzas of different sizes and compare.</p>
+      </details>
+    </section>
+
+    <nav class="card" id="lesson-nav" aria-label="Connected lessons"></nav>
+  </main>
+
+  <script src="../../shared/lessons.js"></script>
+  <script src="../../shared/ui.js"></script>
+  <script>
+    lessonNav("circles");
+
+    const NS = "http://www.w3.org/2000/svg";
+    function svgEl(name, attrs = {}) {
+      const el = document.createElementNS(NS, name);
+      for (const [key, value] of Object.entries(attrs)) el.setAttribute(key, value);
+      return el;
+    }
+    const PI = Math.PI;
+    const one = (n) => (Math.round(n * 10) / 10).toLocaleString("en-US");
+    const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function text(svg, value, x, y, cls = "") {
+      const t = svgEl("text", { x, y, class: cls });
+      t.textContent = value;
+      svg.append(t);
+    }
+
+    // Lays diameters of length d along a path starting at x: 3 full ones, then the little bit more.
+    function diameters(svg, x, y, d, h = 14) {
+      for (let k = 0; k < 4; k++) {
+        const width = k < 3 ? d : (PI - 3) * d;
+        svg.append(svgEl("rect", { class: k < 3 ? (k % 2 ? "s1" : "s0") : "bit", x: x + k * d, y, width, height: h }));
+        if (k < 3) text(svg, k + 1, x + (k + 0.5) * d, y + h / 2, k % 2 ? "on-s1" : "on-s0");
+      }
+      text(svg, "+ a bit", x + 3 * d + (PI - 3) * d + 4, y + h / 2, "bit-text");
+    }
+
+    // 1. Roll the wheel
+    const U = 30, GROUND = 104, X0 = 12;
+    let wheel = 2;
+    function drawRoll() {
+      const r = (wheel * U) / 2, cx = X0 + r, cy = GROUND - r;
+      const svg = svgEl("svg", { viewBox: "0 0 400 150", class: "wheel-picture", role: "img", "aria-label": `A wheel ${wheel} units wide, ready to roll` });
+      svg.append(svgEl("line", { class: "ground", x1: 0, y1: GROUND, x2: 400, y2: GROUND }));
+      const roller = svgEl("g", { class: "roller" });
+      const spin = svgEl("g", { class: "spin" });
+      spin.append(
+        svgEl("circle", { class: "tire", cx, cy, r: r - 2 }),
+        svgEl("line", { class: "across", x1: cx - r + 2, y1: cy, x2: cx + r - 2, y2: cy }),
+        svgEl("circle", { class: "mark", cx, cy: GROUND - 3, r: 4 })
+      );
+      roller.append(spin);
+      svg.append(roller);
+      $("roll-picture").replaceChildren(svg);
+      say("roll-story", `This wheel is ${wheel} units across. The dot marks where it touches the ground.`);
+      $("roll-go").disabled = false;
+      return { svg, roller, spin, r };
+    }
+    let roll = drawRoll();
+    createChoices($("roll-sizes"), [1, 2, 3].map((n) => ({ label: `${n} unit${n > 1 ? "s" : ""} across`, value: n })), (n) => { wheel = n; roll = drawRoll(); }, wheel);
+    $("roll-go").addEventListener("click", () => {
+      const { svg, roller, spin, r } = roll;
+      const distance = PI * wheel * U;
+      $("roll-go").disabled = true;
+      roller.style.transform = `translate(${distance}px, 0)`;
+      spin.style.transform = "rotate(360deg)";
+      setTimeout(() => {
+        svg.append(svgEl("line", { class: "path", x1: X0 + r, y1: GROUND, x2: X0 + r + distance, y2: GROUND }));
+        diameters(svg, X0 + r, GROUND + 10, wheel * U);
+        svg.setAttribute("aria-label", `The wheel rolled once. Its path is 3 diameters and a bit more.`);
+        say("roll-story", `One turn went ${one(PI * wheel)} units: 3 diameters and a little bit more. ${one(PI * wheel)} ÷ ${wheel} = 3.14…`, true);
+      }, reduceMotion ? 0 : 1700);
+    });
+
+    // 2. The circle number: about 3.14 diameters every time.
+    const things = [
+      { name: "a coin", d: 2, unit: "cm" },
+      { name: "a mug", d: 8, unit: "cm" },
+      { name: "a dinner plate", d: 25, unit: "cm" },
+      { name: "a bike wheel", d: 60, unit: "cm" },
+      { name: "a round pond", d: 20, unit: "m" }
+    ];
+    let thingIndex = 0;
+    const seen = [];
+    function showThing() {
+      const { name, d, unit } = things[thingIndex];
+      $("around-question").textContent = `${name[0].toUpperCase() + name.slice(1)}, ${d} ${unit} across`;
+      say("around-feedback", "");
+      const around = PI * d;
+      const options = [2 * d, Math.round(around), 5 * d].map((n) => ({ label: `about ${n} ${unit}`, value: n }));
+      createChoices($("around-choices"), shuffle(options), (guess) => {
+        const right = guess === Math.round(around);
+        say("around-feedback", `${right ? "Yes! " : ""}All the way around is ${one(around)} ${unit}. That is ${one(around)} ÷ ${d} = 3.14 diameters, a bit more than 3.`, right);
+        if (!seen.includes(thingIndex)) seen.push(thingIndex);
+        $("around-table").hidden = false;
+        $("around-table").innerHTML = "<tr><th>Thing</th><th>Across</th><th>Around</th><th>Around ÷ across</th></tr>"
+          + seen.map((i) => `<tr><td>${things[i].name}</td><td>${things[i].d} ${things[i].unit}</td><td>${one(PI * things[i].d)} ${things[i].unit}</td><td>3.14…</td></tr>`).join("");
+      });
+    }
+    $("around-next").addEventListener("click", () => { thingIndex = (thingIndex + 1) % things.length; showThing(); });
+    showThing();
+
+    // 3. Cut it into wedges and lay them in a row.
+    function drawWedges(n) {
+      const R = 50, a = (2 * PI) / n, w = 2 * R * Math.sin(a / 2), h = R * Math.cos(a / 2);
+      const stripWidth = (n / 2 + 0.5) * w;
+      const x0 = 56, y0 = 135;
+      const width = Math.max(2 * R, stripWidth) + x0 + 20;
+      const svg = svgEl("svg", { viewBox: `0 0 ${width} 220`, width: width * 1.6, class: "wedges", role: "img", "aria-label": `A circle cut into ${n} wedges, laid in a row like a rectangle` });
+      const point = (x, y, angle, len = R) => `${x + len * Math.cos(angle)} ${y + len * Math.sin(angle)}`;
+      const cx = width / 2, cy = 56;
+      for (let k = 0; k < n; k++) {
+        // Angles 0 to π are the bottom half on screen.
+        svg.append(svgEl("path", { class: k < n / 2 ? "low" : "high", d: `M ${cx} ${cy} L ${point(cx, cy, k * a)} A ${R} ${R} 0 0 1 ${point(cx, cy, (k + 1) * a)} Z` }));
+      }
+      for (let j = 0; j < n / 2; j++) {
+        // Bottom-half slices hang down from the top edge; top-half slices stand up from the bottom edge.
+        svg.append(svgEl("path", { class: "low", d: `M ${x0 + w / 2 + j * w} ${y0} L ${x0 + j * w} ${y0 + h} A ${R} ${R} 0 0 0 ${x0 + (j + 1) * w} ${y0 + h} Z` }));
+        svg.append(svgEl("path", { class: "high", d: `M ${x0 + (j + 1) * w} ${y0 + h} L ${x0 + w / 2 + j * w} ${y0} A ${R} ${R} 0 0 1 ${x0 + w / 2 + (j + 1) * w} ${y0} Z` }));
+      }
+      svg.append(svgEl("line", { class: "measure", x1: x0 - 10, y1: y0, x2: x0 - 10, y2: y0 + h }));
+      text(svg, "radius", x0 - 14, y0 + h / 2, "measure-text side-text");
+      svg.append(svgEl("line", { class: "measure", x1: x0, y1: y0 + R + 10, x2: x0 + stripWidth, y2: y0 + R + 10 }));
+      text(svg, "half the way around", x0 + stripWidth / 2, y0 + R + 22, "measure-text");
+      $("wedge-picture").replaceChildren(svg);
+    }
+    createChoices($("wedge-choices"), [4, 8, 16, 32].map((n) => ({ label: `${n} slices`, value: n })), (n) => {
+      drawWedges(n);
+      say("wedge-story", n >= 16
+        ? "Almost a rectangle! It is about 3.14 × radius long and 1 radius tall. Area = 3.14 × radius × radius."
+        : "Bumpy at the edges. Try more slices.");
+    }, 8);
+    drawWedges(8);
+    say("wedge-story", "Bumpy at the edges. Try more slices.");
+
+    // 4. Pizza puzzles. circles lists the pizzas to draw, by width in inches.
+    const area = (d) => PI * (d / 2) ** 2;
+    const puzzles = [
+      {
+        ask: "One 16-inch pizza, or two 10-inch pizzas. Which is more pizza?",
+        options: ["One 16-inch", "Two 10-inch", "The same"], answer: "One 16-inch", circles: [[16], [10, 10]],
+        why: `The 16-inch has radius 8: 3.14 × 8 × 8 ≈ ${Math.round(area(16))} square inches. Each 10-inch has radius 5: 3.14 × 5 × 5 ≈ ${Math.round(area(10))}, so two make ${Math.round(2 * area(10))}.`
+      },
+      {
+        ask: "A 12-inch pizza is twice as wide as a 6-inch one. How many times as much pizza is it?",
+        options: ["2 times", "3 times", "4 times"], answer: "4 times", circles: [[12], [6]],
+        why: "Radius 6 gives 3.14 × 6 × 6. Radius 3 gives 3.14 × 3 × 3. That is 36 compared with 9: 4 times as much."
+      },
+      {
+        ask: "Which has more crust around the edge: one 16-inch pizza, or two 10-inch pizzas?",
+        options: ["One 16-inch", "Two 10-inch", "The same"], answer: "Two 10-inch", circles: [[16], [10, 10]],
+        why: `Around the 16-inch: 3.14 × 16 ≈ ${one(PI * 16)} inches. Around two 10-inch: 2 × 3.14 × 10 ≈ ${one(2 * PI * 10)} inches. Less pizza, but more crust!`
+      },
+      {
+        ask: "A bike wheel is 70 cm across. About how far does the bike go in 10 turns?",
+        options: ["about 7 m", "about 22 m", "about 70 m"], answer: "about 22 m", circles: [],
+        why: `One turn is 3.14 × 70 ≈ ${one(PI * 70)} cm. Ten turns is about 2,200 cm, which is 22 m.`
+      }
+    ];
+    let puzzleIndex = 0;
+    function drawPizzas(groups) {
+      if (!groups.length) return $("pizza-picture").replaceChildren();
+      const S = 7, GAP = 20;
+      const total = groups.reduce((sum, g) => sum + Math.max(...g) * S, 0) + GAP * (groups.length + 1);
+      const tall = Math.max(...groups.map((g) => g.reduce((sum, d) => sum + d * S + 6, 0)));
+      const svg = svgEl("svg", { viewBox: `0 0 ${total} ${tall + 24}`, width: total * 1.2, class: "pizzas", role: "img", "aria-label": groups.map((g) => g.map((d) => `${d}-inch`).join(" and ")).join(" compared with ") });
+      let x = GAP;
+      for (const g of groups) {
+        const wide = Math.max(...g) * S;
+        let y = 4;
+        for (const d of g) {
+          svg.append(svgEl("circle", { cx: x + wide / 2, cy: y + (d * S) / 2, r: (d * S) / 2 }));
+          y += d * S + 6;
+        }
+        text(svg, g.length > 1 ? `${g.length} × ${g[0]}-inch` : `${g[0]}-inch`, x + wide / 2, tall + 14);
+        x += wide + GAP;
+      }
+      $("pizza-picture").replaceChildren(svg);
+    }
+    function showPizza() {
+      const puzzle = puzzles[puzzleIndex];
+      $("pizza-question").textContent = puzzle.ask;
+      $("pizza-picture").replaceChildren();
+      say("pizza-feedback", `Puzzle ${puzzleIndex + 1} of ${puzzles.length}`);
+      createChoices($("pizza-choices"), shuffle(puzzle.options), (guess) => {
+        drawPizzas(puzzle.circles);
+        say("pizza-feedback", guess === puzzle.answer ? `Yes! ${puzzle.why}` : `Not quite. ${puzzle.why}`, guess === puzzle.answer);
+      });
+    }
+    $("pizza-next").addEventListener("click", () => { puzzleIndex = (puzzleIndex + 1) % puzzles.length; showPizza(); });
+    showPizza();
+  </script>
+</body>
+</html>

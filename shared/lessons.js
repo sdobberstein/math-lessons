@@ -6,7 +6,7 @@
  *   ready   true once lessons/<id>/index.html exists
  */
 window.LESSONS = [
-{ id: "counting-groups", title: "Adding & taking away", blurb: "Putting groups together and pulling them apart.", needs: [], ready: true },
+  { id: "counting-groups", title: "Adding & taking away", blurb: "Putting groups together and pulling them apart.", needs: [], ready: true },
   { id: "place-value", title: "Tens & ones", blurb: "What each digit is worth.", needs: ["counting-groups"], ready: true },
   { id: "multiplication", title: "Multiplication as rectangles", blurb: "See why 3 × 4 and 4 × 3 match.", needs: ["counting-groups"], ready: true },
   { id: "negatives", title: "Below zero", blurb: "The number line keeps going.", needs: ["counting-groups"], ready: true },
@@ -23,5 +23,10 @@ window.LESSONS = [
   { id: "big-multiplication", title: "Big multiplication", blurb: "Split big rectangles by place value.", needs: ["place-value", "area-perimeter"], ready: true },
   { id: "graphing", title: "Rules on a graph", blurb: "Two numbers find any spot.", needs: ["patterns", "negatives"], ready: true },
   { id: "percent", title: "Percent", blurb: "Everything out of 100.", needs: ["decimals"], ready: true },
-  { id: "chance", title: "What are the chances?", blurb: "Spinners, dice and fair games.", needs: ["fractions", "decimals"], ready: true }
+  { id: "chance", title: "What are the chances?", blurb: "Spinners, dice and fair games.", needs: ["fractions", "decimals"], ready: true },
+  { id: "fraction-divide", title: "Dividing fractions", blurb: "How many scoops fit?", needs: ["fraction-multiply", "division"], ready: true },
+  { id: "powers", title: "Squares & powers", blurb: "Doubling, squaring and tiny raised numbers.", needs: ["expanding", "big-multiplication"], ready: true },
+  { id: "ratio", title: "Ratios", blurb: "Mix paint, scale recipes.", needs: ["percent"], ready: true },
+  { id: "average", title: "Averages", blurb: "Share fairly, find the middle.", needs: ["chance", "division"], ready: true },
+  { id: "circles", title: "Circles", blurb: "Roll a wheel to find π.", needs: ["ratio", "area-perimeter"], ready: true }
 ];
