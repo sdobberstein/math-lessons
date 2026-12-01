@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rules on a graph</title>
+  <link rel="stylesheet" href="../../shared/style.css">
+</head>
+<body>
+  <main>
+    <nav class="top"><a href="../../index.html">← All lessons</a></nav>
+    <h1>Rules on a graph</h1>
+    <p>A treasure map says: start at the well, walk 3 steps east, then 2 steps north. Can two numbers describe <em>any</em> spot on a map?</p>
+
+    <section class="card">
+      <h2>1. Across, then up</h2>
+      <p>Start at the center, where the two lines cross. The first number says how far <strong>across</strong>. The second says how far <strong>up</strong>. Negative numbers go left or down. Tap the grid or use the buttons.</p>
+      <div id="spot-plane"></div>
+      <div class="controls" id="spot-controls"></div>
+      <p class="big" id="spot-name" aria-live="polite"></p>
+      <p class="feedback" id="spot-words"></p>
+      <p><strong>Try this:</strong> go to (2, 3), then to (3, 2). Same spot?</p>
+    </section>
+
+    <section class="card">
+      <h2>2. Treasure hunt</h2>
+      <p class="big" id="hunt-question"></p>
+      <div id="hunt-plane"></div>
+      <p class="feedback" id="hunt-feedback" aria-live="polite"></p>
+      <div class="controls"><button type="button" id="hunt-next">Next treasure</button></div>
+    </section>
+
+    <section class="card">
+      <h2>3. Plot a rule</h2>
+      <p>A rule turns each across number into an up number, like the rules in Growing patterns. Plot them all and see what shape they make.</p>
+      <div id="rule-plane"></div>
+      <div class="controls" id="rule-controls"></div>
+      <p class="big" id="rule-text" aria-live="polite"></p>
+      <p class="feedback" id="rule-short"></p>
+      <table class="rule-table" id="rule-table"></table>
+      <div class="controls"><button type="button" id="rule-line" aria-pressed="false">Join the dots</button></div>
+      <p class="feedback" id="rule-feedback"></p>
+      <p><strong>Try this:</strong> make the first number negative. Which way does the line go now?</p>
+    </section>
+
+    <section class="card">
+      <h2>4. Challenge: hit the stars</h2>
+      <p>Change the rule until its line goes through every star.</p>
+      <div id="star-plane"></div>
+      <div class="controls" id="star-controls"></div>
+      <p class="big" id="star-text"></p>
+      <p class="feedback" id="star-feedback" aria-live="polite"></p>
+      <div class="controls"><button type="button" id="star-next">Next puzzle</button></div>
+      <p><strong>Wonder:</strong> if you know two stars, can you tell how much the line climbs for each step across?</p>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>Go deeper (older kids and grown-ups)</summary>
+        <p><strong>Coordinates:</strong> the across number is called <em>x</em> and the up number <em>y</em>. The spot (3, 2) has x = 3 and y = 2. The center is the <em>origin</em>, (0, 0).</p>
+        <p><strong>Straight-line rules:</strong> the rule "up = 2 × across + 1" is written <em>y = 2x + 1</em>. Every rule of this shape draws a straight line, which is why these are called <em>linear</em>.</p>
+        <p><strong>Slope:</strong> the first number (2) is how much the line climbs for each step across. A negative slope goes downhill.</p>
+        <p><strong>Intercept:</strong> the second number (1) is where the line crosses the up-down line, at x = 0.</p>
+        <p><strong>Puzzle:</strong> two rules have lines that never meet. What must be true about their first numbers?</p>
+      </details>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>Tips for the helper</summary>
+        <p>Play battleship on squared paper, or tape a grid on the floor and call out spots. The most common mix-up is swapping the two numbers. "Walk across the hall, then take the stairs up" helps it stick.</p>
+      </details>
+    </section>
+
+    <nav class="card" id="lesson-nav" aria-label="Connected lessons"></nav>
+  </main>
+
+  <script src="../../shared/lessons.js"></script>
+  <script src="../../shared/ui.js"></script>
+  <script>
+    lessonNav("graphing");
+
+    const NS = "http://www.w3.org/2000/svg";
+    const show = (n) => (n < 0 ? `−${-n}` : String(n));
+    const spot = (x, y) => `(${show(x)}, ${show(y)})`;
+    function svgEl(name, attrs = {}) {
+      const el = document.createElementNS(NS, name);
+      for (const [key, value] of Object.entries(attrs)) el.setAttribute(key, value);
+      return el;
+    }
+
+    // A grid from −5 to 5 each way. Returns helpers for drawing on it.
+    const px = (x) => 20 + (x + 5) * 24;
+    const py = (y) => 20 + (5 - y) * 24;
+    let planeCount = 0;
+    function createPlane(host, onTap) {
+      const svg = svgEl("svg", { viewBox: "0 0 280 284", class: "plane", role: "img" });
+      const clip = `plane-clip-${planeCount++}`;
+      const clipPath = svgEl("clipPath", { id: clip });
+      clipPath.append(svgEl("rect", { x: px(-5), y: py(5), width: 240, height: 240 }));
+      svg.append(clipPath);
+      for (let n = -5; n <= 5; n++) {
+        svg.append(svgEl("line", { class: n ? "grid-line" : "axis", x1: px(n), y1: py(-5), x2: px(n), y2: py(5) }));
+        svg.append(svgEl("line", { class: n ? "grid-line" : "axis", x1: px(-5), y1: py(n), x2: px(5), y2: py(n) }));
+        // Numbers along the bottom and left edges, clear of the dots.
+        const across = svgEl("text", { x: px(n), y: py(-5) + 11 });
+        across.textContent = show(n);
+        const up = svgEl("text", { x: px(-5) - 10, y: py(n) + 1 });
+        up.textContent = show(n);
+        svg.append(across, up);
+      }
+      const layer = svgEl("g", { "clip-path": `url(#${clip})` });
+      const top = svgEl("g");
+      svg.append(layer, top);
+      host.append(svg);
+      if (onTap) {
+        svg.classList.add("tappable");
+        svg.addEventListener("pointerdown", (event) => {
+          const box = svg.getBoundingClientRect();
+          const x = Math.round((((event.clientX - box.left) / box.width) * 280 - 20) / 24 - 5);
+          const y = Math.round(5 - (((event.clientY - box.top) / box.height) * 280 - 20) / 24);
+          if (Math.abs(x) <= 5 && Math.abs(y) <= 5) onTap(x, y);
+        });
+      }
+      return {
+        svg,
+        // Replace the drawing. lines go under the clip, dots on top.
+        draw(lines, dots) { layer.replaceChildren(...lines); top.replaceChildren(...dots); },
+        dot(x, y, cls = "") { return svgEl("circle", { class: `dot-mark ${cls}`, cx: px(x), cy: py(y), r: 6 }); },
+        star(x, y) {
+          const points = Array.from({ length: 10 }, (_, i) => {
+            const r = i % 2 ? 4 : 10, angle = (Math.PI / 5) * i - Math.PI / 2;
+            return `${px(x) + r * Math.cos(angle)},${py(y) + r * Math.sin(angle)}`;
+          });
+          return svgEl("polygon", { class: "star", points: points.join(" ") });
+        },
+        // The straight line for up = m × across + b, drawn past the edges and clipped.
+        line(m, b) { return svgEl("line", { class: "rule-line", x1: px(-6), y1: py(-6 * m + b), x2: px(6), y2: py(6 * m + b) }); }
+      };
+    }
+    const ruleWords = (m, b) => `up = ${show(m)} × across ${b < 0 ? "−" : "+"} ${Math.abs(b)}`;
+    const ruleShort = (m, b) => {
+      const x = '<i class="var">x</i>', y = '<i class="var">y</i>';
+      const slope = m === 0 ? "" : m === 1 ? x : m === -1 ? `−${x}` : `${show(m)}${x}`;
+      const rest = !slope ? show(b) : b ? ` ${b < 0 ? "−" : "+"} ${Math.abs(b)}` : "";
+      return `${y} = ${slope}${rest}`;
+    };
+
+    // 1. Across, then up
+    let sx = 3, sy = 2;
+    const spotPlane = createPlane($("spot-plane"), (x, y) => { sx = x; sy = y; showSpot(); });
+    const sxStepper = createStepper($("spot-controls"), (step) => { sx += step; showSpot(); });
+    const syStepper = createStepper($("spot-controls"), (step) => { sy += step; showSpot(); });
+    function showSpot() {
+      sxStepper.show(`across ${show(sx)}`, sx, -5, 5);
+      syStepper.show(`up ${show(sy)}`, sy, -5, 5);
+      // Dashed path: across along the middle line, then up.
+      const path = svgEl("path", { class: "walk", d: `M ${px(0)} ${py(0)} H ${px(sx)} V ${py(sy)}` });
+      spotPlane.draw([], [path, spotPlane.dot(sx, sy)]);
+      spotPlane.svg.setAttribute("aria-label", `A point at ${spot(sx, sy)}`);
+      $("spot-name").textContent = spot(sx, sy);
+      const across = sx === 0 ? "stay in the middle" : `${Math.abs(sx)} ${sx > 0 ? "right" : "left"}`;
+      const up = sy === 0 ? "stay on the line" : `${Math.abs(sy)} ${sy > 0 ? "up" : "down"}`;
+      $("spot-words").textContent = `${across}, then ${up}.`;
+    }
+    showSpot();
+
+    // 2. Treasure hunt
+    const treasures = [[2, 4], [-3, 1], [4, -2], [1, -3], [-2, -4], [0, 3]];
+    let treasureIndex = 0, found = false;
+    const huntPlane = createPlane($("hunt-plane"), (x, y) => {
+      if (found) return;
+      const [tx, ty] = treasures[treasureIndex];
+      found = x === tx && y === ty;
+      if (found) {
+        huntPlane.draw([], [huntPlane.star(tx, ty)]);
+        return say("hunt-feedback", `Treasure! ${spot(tx, ty)} is ${show(tx)} across and ${show(ty)} up.`, true);
+      }
+      huntPlane.draw([], [huntPlane.dot(x, y, "second")]);
+      const swapped = x === ty && y === tx;
+      say("hunt-feedback", `You tapped ${spot(x, y)}. ${swapped ? "Those numbers are swapped: across comes first." : "Try again: across first, then up."}`);
+    });
+    function showHunt() {
+      found = false;
+      $("hunt-question").textContent = `Tap ${spot(...treasures[treasureIndex])}`;
+      huntPlane.draw([], []);
+      say("hunt-feedback", `Treasure ${treasureIndex + 1} of ${treasures.length}`);
+    }
+    $("hunt-next").addEventListener("click", () => { treasureIndex = (treasureIndex + 1) % treasures.length; showHunt(); });
+    showHunt();
+
+    // 3. Plot a rule
+    let m = 2, b = 1, joined = false;
+    const rulePlane = createPlane($("rule-plane"));
+    const mStepper = createStepper($("rule-controls"), (step) => { m += step; showRule(); });
+    const bStepper = createStepper($("rule-controls"), (step) => { b += step; showRule(); });
+    function showRule() {
+      mStepper.show(`${show(m)} × across`, m, -3, 3);
+      bStepper.show(b < 0 ? `then − ${-b}` : `then + ${b}`, b, -4, 4);
+      const xs = Array.from({ length: 11 }, (_, i) => i - 5).filter((x) => Math.abs(m * x + b) <= 5);
+      rulePlane.draw(joined ? [rulePlane.line(m, b)] : [], xs.map((x) => rulePlane.dot(x, m * x + b)));
+      rulePlane.svg.setAttribute("aria-label", `Points for the rule ${ruleWords(m, b)}`);
+      $("rule-text").textContent = ruleWords(m, b);
+      $("rule-short").innerHTML = `Grown-ups write it ${ruleShort(m, b)}.`;
+      const rows = [-2, -1, 0, 1, 2].map((x) => `<tr><td>${show(x)}</td><td>${show(m)} × ${x < 0 ? `(${show(x)})` : x} ${b < 0 ? "−" : "+"} ${Math.abs(b)} = ${show(m * x + b)}</td></tr>`);
+      $("rule-table").innerHTML = `<tr><th>Across</th><th>Up</th></tr>${rows.join("")}`;
+      $("rule-feedback").textContent = !joined ? ""
+        : m > 0 ? `Uphill: each step right climbs ${m}. It crosses the up-down line at ${show(b)}.`
+        : m < 0 ? `Downhill: each step right drops ${-m}. It crosses the up-down line at ${show(b)}.`
+        : `Flat: up is always ${show(b)}.`;
+    }
+    $("rule-line").addEventListener("click", () => {
+      joined = !joined;
+      $("rule-line").setAttribute("aria-pressed", String(joined));
+      showRule();
+    });
+    showRule();
+
+    // 4. Hit the stars
+    const starSets = [[[0, 1], [2, 5]], [[-1, 4], [1, 0]], [[0, -2], [3, 1]], [[-2, -5], [1, 1]], [[-3, 3], [3, 3]]];
+    let starIndex = 0, sm = 1, sb = 0;
+    const starPlane = createPlane($("star-plane"));
+    const smStepper = createStepper($("star-controls"), (step) => { sm += step; showStars(); });
+    const sbStepper = createStepper($("star-controls"), (step) => { sb += step; showStars(); });
+    function showStars() {
+      smStepper.show(`${show(sm)} × across`, sm, -3, 3);
+      sbStepper.show(sb < 0 ? `then − ${-sb}` : `then + ${sb}`, sb, -5, 5);
+      const stars = starSets[starIndex];
+      starPlane.draw([starPlane.line(sm, sb)], stars.map(([x, y]) => starPlane.star(x, y)));
+      starPlane.svg.setAttribute("aria-label", `Stars at ${stars.map(([x, y]) => spot(x, y)).join(" and ")}. The line is ${ruleWords(sm, sb)}.`);
+      $("star-text").textContent = ruleWords(sm, sb);
+      const hits = stars.filter(([x, y]) => sm * x + sb === y).length;
+      say("star-feedback", hits === stars.length ? `You hit every star! The rule is ${ruleShort(sm, sb)}.`
+        : `Your line goes through ${hits} of ${stars.length} stars.`, hits === stars.length);
+    }
+    $("star-next").addEventListener("click", () => { starIndex = (starIndex + 1) % starSets.length; showStars(); });
+    showStars();
+  </script>
+</body>
+</html>

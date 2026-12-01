@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What are the chances?</title>
+  <link rel="stylesheet" href="../../shared/style.css">
+</head>
+<body>
+  <main>
+    <nav class="top"><a href="../../index.html">← All lessons</a></nav>
+    <h1>What are the chances?</h1>
+    <p>You and a friend roll two dice and add them. You win on 7, your friend wins on 12. Is that a fair game?</p>
+
+    <section class="card">
+      <h2>1. Spin it</h2>
+      <p>Color some parts of the spinner <span class="blue">blue</span>. Guess how often it will land on blue, then spin. What happens after lots of spins?</p>
+      <div id="spinner"></div>
+      <div class="controls" id="spin-controls"></div>
+      <div class="controls">
+        <button type="button" id="spin-1">Spin once</button>
+        <button type="button" id="spin-10">Spin 10 times</button>
+        <button type="button" id="spin-100">Spin 100 times</button>
+      </div>
+      <p class="big" id="spin-result" aria-live="polite"></p>
+      <div id="spin-bars"></div>
+      <p class="feedback" id="spin-tally"></p>
+      <p><strong>Try this:</strong> make half the spinner blue and spin 10 times. Do you always get exactly 5 blue? What about after 100 spins?</p>
+    </section>
+
+    <section class="card">
+      <h2>2. Which bag?</h2>
+      <p>Reach in without looking and pull out one marble. You want <span class="blue">blue</span>. Which bag gives you the better chance? Guess first!</p>
+      <div class="pair" id="bags"></div>
+      <div class="controls" id="bag-choices"></div>
+      <div id="bag-bars"></div>
+      <p class="feedback" id="bag-feedback" aria-live="polite"></p>
+      <div class="controls"><button type="button" id="bag-next">Try another pair</button></div>
+    </section>
+
+    <section class="card">
+      <h2>3. Two dice</h2>
+      <p>Every square below is one way two dice can land. Pick a total and see how many ways can make it.</p>
+      <div class="controls" id="dice-controls"></div>
+      <div class="dice-table" id="dice-table"></div>
+      <p class="big" id="dice-ways" aria-live="polite"></p>
+      <div class="controls"><button type="button" id="dice-roll">Roll 100 times</button></div>
+      <div class="histogram" id="dice-histogram"></div>
+      <p><strong>Try this:</strong> which total has the most ways? Which has the fewest? Is the game at the top fair?</p>
+    </section>
+
+    <section class="card">
+      <h2>4. Challenge: build a bag</h2>
+      <p>Pick a chance. Put marbles in the bag so the chance of pulling out blue is exactly that. Can you find 3 different bags?</p>
+      <div class="controls" id="build-targets"></div>
+      <div class="bag" id="build-bag"></div>
+      <div class="controls" id="build-controls"></div>
+      <p class="big" id="build-chance"></p>
+      <div class="controls"><button type="button" id="build-check">Check my bag</button></div>
+      <p class="feedback" id="build-feedback" aria-live="polite"></p>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>Go deeper (older kids and grown-ups)</summary>
+        <p><strong>Probability:</strong> the chance of something is <em>the number of ways it can happen</em> divided by <em>the number of equally likely ways things can go</em>. A total of 7 with two dice: 6 ways out of 36, so <span class="frac"><span>6</span><span>36</span></span> = <span class="frac"><span>1</span><span>6</span></span>.</p>
+        <p><strong>From 0 to 1:</strong> a chance of 0 means impossible, 1 means certain. It can be written as a fraction, a decimal or a percent: <span class="frac"><span>1</span><span>4</span></span> = 0.25 = 25%.</p>
+        <p><strong>The law of large numbers:</strong> a few spins can come out far from the chance. Many spins get closer and closer to it.</p>
+        <p><strong>Spins don't remember:</strong> after five blues in a row, the next spin is still just as likely to be blue. Thinking it's "due" to change is called the <em>gambler's fallacy</em>.</p>
+        <p><strong>Puzzle:</strong> flip two coins. Is "one head and one tail" as likely as "two heads"? List all the ways.</p>
+      </details>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>Tips for the helper</summary>
+        <p>Use real dice, coins and a paper-clip spinner, and keep tallies. Ask for a prediction before each experiment. Children often think that more blue marbles always means a better chance, even when the bag holds many more marbles overall. Comparing fractions sorts that out.</p>
+      </details>
+    </section>
+
+    <nav class="card" id="lesson-nav" aria-label="Connected lessons"></nav>
+  </main>
+
+  <script src="../../shared/lessons.js"></script>
+  <script src="../../shared/ui.js"></script>
+  <script src="../../shared/fractions.js"></script>
+  <script>
+    lessonNav("chance");
+
+    const NS = "http://www.w3.org/2000/svg";
+    const pct = (n, d) => `${Math.round((100 * n) / d)}%`;
+    function svgEl(name, attrs = {}) {
+      const el = document.createElementNS(NS, name);
+      for (const [key, value] of Object.entries(attrs)) el.setAttribute(key, value);
+      return el;
+    }
+    // A bag of marbles: blue ones, then orange squares.
+    function marbles(host, blue, orange, label) {
+      const dots = (n, cls) => Array.from({ length: n }, () => {
+        const dot = document.createElement("span");
+        dot.className = cls;
+        return dot;
+      });
+      host.setAttribute("role", "img");
+      host.setAttribute("aria-label", `${label ? label + ": " : ""}${blue} blue and ${orange} orange`);
+      host.replaceChildren(...dots(blue, "dot"), ...dots(orange, "dot second"));
+    }
+
+    // 1. Spin it
+    let sections = 4, blueParts = 1, spins = 0, blues = 0, turn = 0;
+    const spinner = svgEl("svg", { viewBox: "-110 -110 220 220", class: "spinner", role: "img" });
+    const wedges = svgEl("g");
+    const arrow = svgEl("g", { class: "arrow" });
+    arrow.append(svgEl("path", { d: "M 0 -78 L 9 0 L 0 10 L -9 0 Z" }), svgEl("circle", { r: 7 }));
+    spinner.append(wedges, arrow);
+    $("spinner").append(spinner);
+    const sectionsStepper = createStepper($("spin-controls"), (step) => { sections += step; blueParts = Math.min(blueParts, sections); resetSpins(); });
+    const blueStepper = createStepper($("spin-controls"), (step) => { blueParts += step; resetSpins(); });
+    function drawSpinner() {
+      const size = 360 / sections;
+      const point = (deg) => {
+        const rad = ((deg - 90) * Math.PI) / 180;
+        return `${100 * Math.cos(rad)} ${100 * Math.sin(rad)}`;
+      };
+      wedges.replaceChildren(...Array.from({ length: sections }, (_, i) =>
+        svgEl("path", { class: i < blueParts ? "wedge blue-part" : "wedge", d: `M 0 0 L ${point(i * size)} A 100 100 0 0 1 ${point((i + 1) * size)} Z` })));
+      spinner.setAttribute("aria-label", `A spinner with ${sections} equal parts, ${blueParts} of them blue`);
+    }
+    function showSpins(lastBlue) {
+      sectionsStepper.show(`${sections} parts`, sections, 2, 8);
+      blueStepper.show(`${blueParts} blue`, blueParts, 0, sections);
+      $("spin-result").textContent = lastBlue === undefined ? "" : lastBlue ? "Blue!" : "Not blue";
+      $("spin-bars").innerHTML = spins
+        ? `<p class="feedback">What happened: ${blues} blue out of ${spins} spins (${pct(blues, spins)})</p>` + bar(Math.round((20 * blues) / spins), 20)
+          + `<p class="feedback">The spinner: ${blueParts} of ${sections} parts blue (${pct(blueParts, sections)})</p>` + bar(blueParts, sections)
+        : "";
+      $("spin-tally").innerHTML = spins ? "" : `Chance of blue: ${frac(blueParts, sections)}. Spin to test it.`;
+    }
+    function resetSpins() { spins = 0; blues = 0; drawSpinner(); showSpins(); }
+    function spin(times) {
+      let landed = 0;
+      for (let i = 0; i < times; i++) {
+        landed = Math.random() * 360;
+        spins += 1;
+        if (Math.floor(landed / (360 / sections)) < blueParts) blues += 1;
+      }
+      // Turn the arrow forward a few whole turns to land on the last result.
+      turn = Math.ceil(turn / 360) * 360 + 720 + landed;
+      arrow.style.transform = `rotate(${turn}deg)`;
+      showSpins(Math.floor(landed / (360 / sections)) < blueParts);
+    }
+    $("spin-1").addEventListener("click", () => spin(1));
+    $("spin-10").addEventListener("click", () => spin(10));
+    $("spin-100").addEventListener("click", () => spin(100));
+    resetSpins();
+
+    // 2. Which bag? Each bag is [blue, total].
+    const bagPairs = [[[3, 4], [5, 8]], [[1, 3], [2, 5]], [[2, 4], [3, 6]], [[4, 10], [1, 2]]];
+    let bagIndex = 0;
+    function showBags() {
+      const [[ab, at], [bb, bt]] = bagPairs[bagIndex];
+      $("bags").replaceChildren(...[["A", ab, at], ["B", bb, bt]].map(([name, b, t]) => {
+        const wrap = document.createElement("div");
+        const bag = document.createElement("div");
+        bag.className = "bag";
+        marbles(bag, b, t - b, `Bag ${name}`);
+        const caption = document.createElement("p");
+        caption.textContent = `Bag ${name}: ${b} blue, ${t - b} orange`;
+        wrap.append(bag, caption);
+        return wrap;
+      }));
+      $("bag-bars").innerHTML = "";
+      say("bag-feedback", "");
+      const answer = Math.sign(ab * bt - bb * at); // 1 = A, -1 = B, 0 = same
+      createChoices($("bag-choices"), [{ label: "Bag A", value: 1 }, { label: "Bag B", value: -1 }, { label: "Same chance", value: 0 }], (guess) => {
+        $("bag-bars").innerHTML = `<p class="feedback">Bag A: ${frac(ab, at)} blue</p>${bar(ab, at)}<p class="feedback">Bag B: ${frac(bb, bt)} blue</p>${bar(bb, bt)}`;
+        const why = answer === 0 ? `Both are ${pct(ab, at)} blue.`
+          : `Bag ${answer > 0 ? "A" : "B"} is ${pct(...(answer > 0 ? [ab, at] : [bb, bt]))} blue. Bag ${answer > 0 ? "B" : "A"} is only ${pct(...(answer > 0 ? [bb, bt] : [ab, at]))}.`;
+        say("bag-feedback", guess === answer ? `Yes! ${why}` : `More blue marbles isn't enough. What matters is blue out of all of them. ${why}`, guess === answer);
+      });
+    }
+    $("bag-next").addEventListener("click", () => { bagIndex = (bagIndex + 1) % bagPairs.length; showBags(); });
+    showBags();
+
+    // 3. Two dice
+    let total = 7;
+    const rolled = Array(13).fill(0);
+    const diceStepper = createStepper($("dice-controls"), (step) => { total += step; showDice(); });
+    function showDice() {
+      diceStepper.show(`total ${total}`, total, 2, 12);
+      const cells = [document.createElement("b")];
+      for (let col = 1; col <= 6; col++) {
+        const head = document.createElement("b");
+        head.textContent = col;
+        cells.push(head);
+      }
+      let ways = 0;
+      for (let row = 1; row <= 6; row++) {
+        const head = document.createElement("b");
+        head.textContent = row;
+        cells.push(head);
+        for (let col = 1; col <= 6; col++) {
+          const cell = document.createElement("span");
+          cell.textContent = row + col;
+          if (row + col === total) { cell.className = "hit"; ways += 1; }
+          cells.push(cell);
+        }
+      }
+      $("dice-table").replaceChildren(...cells);
+      $("dice-table").setAttribute("aria-label", `${ways} of 36 ways make ${total}`);
+      $("dice-ways").innerHTML = `${plural(ways, "way")} out of 36 = ${frac(ways, 36)}`;
+    }
+    function showHistogram() {
+      const most = Math.max(...rolled, 1);
+      const rolls = rolled.reduce((sum, n) => sum + n, 0);
+      // Nothing to show until the first roll.
+      $("dice-histogram").hidden = rolls === 0;
+      $("dice-roll").textContent = rolls ? "Roll 100 more" : "Roll 100 times";
+      $("dice-histogram").replaceChildren(...rolled.slice(2).map((count, i) => {
+        const column = document.createElement("div");
+        column.innerHTML = `<span class="count">${count}</span><i style="height:${(count / most) * 100}%"></i><span>${i + 2}</span>`;
+        return column;
+      }));
+      $("dice-histogram").setAttribute("aria-label", `${rolls} rolls. ` + rolled.slice(2).map((c, i) => `${i + 2}: ${c}`).join(", "));
+    }
+    $("dice-roll").addEventListener("click", () => {
+      const die = () => 1 + Math.floor(Math.random() * 6);
+      for (let i = 0; i < 100; i++) rolled[die() + die()] += 1;
+      showHistogram();
+    });
+    $("dice-histogram").setAttribute("role", "img");
+    showDice();
+    showHistogram();
+
+    // 4. Build a bag
+    const targets = { "1/2": [1, 2], "1/3": [1, 3], "1/4": [1, 4], "2/3": [2, 3] };
+    let target = "1/3", blue = 1, orange = 1;
+    const found = {}; // target -> set of "blue,orange"
+    const blueBuild = createStepper($("build-controls"), (step) => { blue += step; showBuild(); });
+    const orangeBuild = createStepper($("build-controls"), (step) => { orange += step; showBuild(); });
+    function showBuild() {
+      blueBuild.show(`${blue} blue`, blue, 0, 12);
+      orangeBuild.show(`${orange} orange`, orange, 0, 12);
+      marbles($("build-bag"), blue, orange, "Your bag");
+      const all = blue + orange;
+      $("build-chance").innerHTML = all ? `Chance of blue: ${frac(blue, all)}` : "The bag is empty";
+      say("build-feedback", "");
+    }
+    const progress = () => {
+      const have = found[target] ? found[target].size : 0;
+      return have >= 3 ? `You built ${have} bags. Brilliant!` : `Found ${have} of 3 bags.`;
+    };
+    $("build-check").addEventListener("click", () => {
+      const [n, d] = targets[target];
+      const all = blue + orange;
+      if (!all) return say("build-feedback", "Put some marbles in first.");
+      if (blue * d !== n * all) {
+        return say("build-feedback", `Your chance is ${frac(blue, all)}, which is ${blue * d > n * all ? "more" : "less"} than ${frac(n, d)}.`);
+      }
+      const set = (found[target] ||= new Set());
+      const repeat = set.has(`${blue},${orange}`);
+      set.add(`${blue},${orange}`);
+      say("build-feedback", `${repeat ? "You already have that one." : "Yes!"} ${progress()}`, true);
+    });
+    createChoices($("build-targets"), Object.entries(targets).map(([name, [n, d]]) => ({ label: frac(n, d), value: name })),
+      (name) => { target = name; say("build-feedback", progress()); }, target);
+    showBuild();
+    say("build-feedback", progress());
+  </script>
+</body>
+</html>

@@ -6,7 +6,7 @@
  *   ready   true once lessons/<id>/index.html exists
  */
 window.LESSONS = [
-  { id: "counting-groups", title: "Adding & taking away", blurb: "Putting groups together and pulling them apart.", needs: [], ready: true },
+{ id: "counting-groups", title: "Adding & taking away", blurb: "Putting groups together and pulling them apart.", needs: [], ready: true },
   { id: "place-value", title: "Tens & ones", blurb: "What each digit is worth.", needs: ["counting-groups"], ready: true },
   { id: "multiplication", title: "Multiplication as rectangles", blurb: "See why 3 × 4 and 4 × 3 match.", needs: ["counting-groups"], ready: true },
   { id: "negatives", title: "Below zero", blurb: "The number line keeps going.", needs: ["counting-groups"], ready: true },
@@ -18,5 +18,10 @@ window.LESSONS = [
   { id: "balance", title: "Mystery numbers", blurb: "Keep the scale level to find what's hidden.", needs: ["division", "patterns"], ready: true },
   { id: "decimals", title: "Decimals", blurb: "Tenths and hundredths.", needs: ["place-value", "fractions"], ready: true },
   { id: "adding-fractions", title: "Adding fractions", blurb: "Make the pieces match.", needs: ["fractions", "factoring"], ready: true },
-  { id: "expanding", title: "Rectangles with a mystery side", blurb: "Multiply when a side is unknown.", needs: ["balance", "area-perimeter"], ready: true }
+  { id: "fraction-multiply", title: "Fractions of fractions", blurb: "Cut one way, then the other.", needs: ["fractions", "area-perimeter"], ready: true },
+  { id: "expanding", title: "Rectangles with a mystery side", blurb: "Multiply when a side is unknown.", needs: ["balance", "area-perimeter"], ready: true },
+  { id: "big-multiplication", title: "Big multiplication", blurb: "Split big rectangles by place value.", needs: ["place-value", "area-perimeter"], ready: true },
+  { id: "graphing", title: "Rules on a graph", blurb: "Two numbers find any spot.", needs: ["patterns", "negatives"], ready: true },
+  { id: "percent", title: "Percent", blurb: "Everything out of 100.", needs: ["decimals"], ready: true },
+  { id: "chance", title: "What are the chances?", blurb: "Spinners, dice and fair games.", needs: ["fractions", "decimals"], ready: true }
 ];

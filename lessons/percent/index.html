@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Percent</title>
+  <link rel="stylesheet" href="../../shared/style.css">
+</head>
+<body>
+  <main>
+    <nav class="top"><a href="../../index.html">← All lessons</a></nav>
+    <h1>Percent</h1>
+    <p>A shop sign says "25% off". A jacket costs $40. How much do you save? And what does the % sign mean anyway?</p>
+
+    <section class="card">
+      <h2>1. Out of 100</h2>
+      <p><strong>Percent</strong> means "out of 100". Here is one whole cut into 100 tiles. Shade some of it.</p>
+      <div id="hundred-grid"></div>
+      <div class="controls" id="hundred-controls"></div>
+      <p class="big" id="hundred-percent" aria-live="polite"></p>
+      <p class="big" id="hundred-names"></p>
+      <p><strong>Try this:</strong> shade 100%. Then shade 50%. Which fraction is that?</p>
+    </section>
+
+    <section class="card">
+      <h2>2. Friendly percents</h2>
+      <p class="big" id="friend-question"></p>
+      <p>Which fraction is the same amount? Guess first!</p>
+      <div class="controls" id="friend-choices"></div>
+      <div class="pair" id="friend-pictures"></div>
+      <p class="feedback" id="friend-feedback" aria-live="polite"></p>
+      <div class="controls"><button type="button" id="friend-next">Try another</button></div>
+    </section>
+
+    <section class="card">
+      <h2>3. Percent of an amount</h2>
+      <p>The whole bar is the full price. Each small piece is 5%. Find the price of 10% first, and the rest is easy.</p>
+      <div class="controls" id="amount-choices"></div>
+      <div class="tenths" id="amount-bar"></div>
+      <div class="scale-labels" id="amount-labels"></div>
+      <div class="controls" id="amount-controls"></div>
+      <p class="big" id="amount-equation" aria-live="polite"></p>
+      <p class="feedback" id="amount-story"></p>
+      <p><strong>Try this:</strong> what is 50% of each amount? Is there a quick way?</p>
+    </section>
+
+    <section class="card">
+      <h2>4. Challenge: shop smart</h2>
+      <p class="big" id="shop-question"></p>
+      <div class="controls" id="shop-choices"></div>
+      <div class="tenths" id="shop-picture"></div>
+      <p class="feedback" id="shop-feedback" aria-live="polite"></p>
+      <div class="controls"><button type="button" id="shop-next">Next puzzle</button></div>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>Go deeper (older kids and grown-ups)</summary>
+        <p><strong>Three names, one amount:</strong> 25% = <span class="frac"><span>25</span><span>100</span></span> = <span class="frac"><span>1</span><span>4</span></span> = 0.25.</p>
+        <p><strong>Percent of a number:</strong> 30% of 40 is 0.30 × 40 = 12. Finding 10% first (move the digits one place) and building from there is how most people do it in their heads.</p>
+        <p><strong>Percent change:</strong> going from 40 to 50 is a rise of 10, which is 25% of 40. Going back down from 50 to 40 is a fall of 10, which is only 20% of 50. The starting amount matters.</p>
+        <p><strong>Discounts in a row:</strong> 50% off and then 10% off is not 60% off, because the second discount is taken from a smaller price.</p>
+        <p><strong>Puzzle:</strong> is 20% of 50 the same as 50% of 20? Why?</p>
+      </details>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>Tips for the helper</summary>
+        <p>Look for percents in real life: battery levels, test scores, sale signs, nutrition labels. Practice 10% and 50% first. Many other percents can be built from those two.</p>
+      </details>
+    </section>
+
+    <nav class="card" id="lesson-nav" aria-label="Connected lessons"></nav>
+  </main>
+
+  <script src="../../shared/lessons.js"></script>
+  <script src="../../shared/ui.js"></script>
+  <script src="../../shared/grid.js"></script>
+  <script src="../../shared/fractions.js"></script>
+  <script>
+    lessonNav("percent");
+
+    const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+    const money = (n) => `$${n}`;
+    function hundredGrid(host, p) {
+      const grid = createGrid(host, { maxRows: 10, maxCols: 10 });
+      const shade = (value) => {
+        grid.fill(value, 10);
+        host.querySelector("svg").setAttribute("aria-label", `${value} of 100 tiles shaded`);
+      };
+      shade(p);
+      return shade;
+    }
+
+    // 1. Out of 100
+    let percent = 37;
+    const shadeHundred = hundredGrid($("hundred-grid"), percent);
+    const tensStepper = createStepper($("hundred-controls"), (step) => { percent += step * 10; showHundred(); });
+    const onesStepper = createStepper($("hundred-controls"), (step) => { percent += step; showHundred(); });
+    function showHundred() {
+      tensStepper.show("10 at a time", percent, 9, 91);
+      onesStepper.show("1 at a time", percent, 0, 100);
+      shadeHundred(percent);
+      $("hundred-percent").textContent = `${percent}%`;
+      const g = gcd(percent, 100) || 1;
+      const simpler = g > 1 && percent ? ` = ${frac(percent / g, 100 / g)}` : "";
+      $("hundred-names").innerHTML = `${percent} out of 100 = ${frac(percent, 100)}${simpler} = ${(percent / 100).toFixed(2)}`;
+    }
+    showHundred();
+
+    // 2. Friendly percents
+    const friends = [
+      { p: 50, right: [1, 2], wrong: [[1, 50], [1, 5]] },
+      { p: 25, right: [1, 4], wrong: [[1, 25], [2, 5]] },
+      { p: 10, right: [1, 10], wrong: [[1, 100], [1, 5]] },
+      { p: 75, right: [3, 4], wrong: [[3, 5], [7, 10]] },
+      { p: 20, right: [1, 5], wrong: [[1, 20], [2, 100]] }
+    ];
+    let friendIndex = 0;
+    function showFriend() {
+      const { p, right, wrong } = friends[friendIndex];
+      $("friend-question").textContent = `${p}%`;
+      $("friend-pictures").replaceChildren();
+      say("friend-feedback", "");
+      const options = shuffle([right, ...wrong]);
+      createChoices($("friend-choices"), options.map(([n, d]) => ({ label: frac(n, d), value: `${n}/${d}` })), (guess) => {
+        const gridWrap = document.createElement("div");
+        hundredGrid(gridWrap, p);
+        const barWrap = document.createElement("div");
+        barWrap.innerHTML = bar(right[0], right[1]) + `<p>${frac(...right)}</p>`;
+        $("friend-pictures").replaceChildren(gridWrap, barWrap);
+        const correct = guess === right.join("/");
+        const why = `${p} out of 100 is the same amount as ${frac(...right)}: ${right[1]} of those parts make the whole.`;
+        say("friend-feedback", correct ? `Yes! ${why}` : `Compare the two pictures. ${why}`, correct);
+      });
+    }
+    $("friend-next").addEventListener("click", () => { friendIndex = (friendIndex + 1) % friends.length; showFriend(); });
+    showFriend();
+
+    // 3. Percent of an amount. The bar has 20 pieces of 5% each.
+    let price = 40, part = 30;
+    const partStepper = createStepper($("amount-controls"), (step) => { part += step * 5; showAmount(); });
+    function showAmount() {
+      partStepper.show(`${part}%`, part, 0, 100);
+      $("amount-bar").innerHTML = bar(part / 5, 20);
+      $("amount-labels").innerHTML = `<span>0%<br>$0</span><span>50%<br>${money(price / 2)}</span><span>100%<br>${money(price)}</span>`;
+      const value = (price * part) / 100;
+      $("amount-equation").textContent = `${part}% of ${money(price)} = ${money(value)}`;
+      const tenth = price / 10, twentieth = price / 20;
+      $("amount-story").textContent = part % 10 === 0
+        ? `10% of ${money(price)} is ${money(tenth)}, so ${part}% is ${part / 10} × ${money(tenth)} = ${money(value)}.`
+        : `5% of ${money(price)} is ${money(twentieth)}, so ${part}% is ${part / 5} × ${money(twentieth)} = ${money(value)}.`;
+    }
+    createChoices($("amount-choices"), [40, 60, 80, 200].map((n) => ({ label: money(n), value: n })), (n) => { price = n; showAmount(); }, price);
+    showAmount();
+
+    // 4. Shop smart. picture() draws the answer once a guess is made.
+    const shop = [
+      {
+        ask: "A $40 jacket is 25% off. How much do you pay?",
+        options: ["$30", "$10", "$15"], answer: "$30",
+        why: "25% of $40 is $10 off, so you pay $40 − $10 = $30.",
+        picture: () => bar(15, 20, 5) + '<p class="feedback">Blue: what you pay. Orange: what you save.</p>'
+      },
+      {
+        ask: "A $50 game. Which saves more: 20% off, or $8 off?",
+        options: ["20% off", "$8 off", "They are the same"], answer: "20% off",
+        why: "20% of $50 is $10, which is more than $8.",
+        picture: () => bar(4, 20) + '<p class="feedback">20% of $50 = $10</p>'
+      },
+      {
+        ask: "You got 18 out of 20 on a quiz. What percent is that?",
+        options: ["90%", "18%", "80%"], answer: "90%",
+        why: "Each question is 5 out of 100, so 18 questions is 18 × 5 = 90 out of 100.",
+        picture: () => bar(18, 20)
+      },
+      {
+        ask: "An $80 bike is 50% off, then 10% off the new price. Is that the same as 60% off?",
+        options: ["Yes", "No, you save less", "No, you save more"], answer: "No, you save less",
+        why: "50% off makes it $40. 10% of $40 is $4, so you pay $36 and save $44. 60% off would save $48.",
+        picture: () => bar(9, 20, 11) + '<p class="feedback">You pay $36 and save $44.</p>'
+      }
+    ];
+    let shopIndex = 0;
+    function showShop() {
+      const puzzle = shop[shopIndex];
+      $("shop-question").textContent = puzzle.ask;
+      $("shop-picture").replaceChildren();
+      say("shop-feedback", `Puzzle ${shopIndex + 1} of ${shop.length}`);
+      createChoices($("shop-choices"), shuffle(puzzle.options), (guess) => {
+        $("shop-picture").innerHTML = puzzle.picture();
+        say("shop-feedback", guess === puzzle.answer ? `Yes! ${puzzle.why}` : `Not quite. ${puzzle.why}`, guess === puzzle.answer);
+      });
+    }
+    $("shop-next").addEventListener("click", () => { shopIndex = (shopIndex + 1) % shop.length; showShop(); });
+    showShop();
+  </script>
+</body>
+</html>

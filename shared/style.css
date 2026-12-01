@@ -69,6 +69,7 @@ button:disabled { opacity: 0.35; cursor: default; }
 .orange { color: var(--orange); }
 .var { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-weight: inherit; padding: 0 0.04em; }
 .alg text.var { font-family: Georgia, "Times New Roman", serif; font-style: italic; }
+.nowrap { white-space: nowrap; }
 .muted-text { color: var(--muted); font-weight: 600; }
 .feedback { min-height: 1.6em; text-align: center; font-weight: 600; }
 .feedback.good { color: var(--good); }
@@ -223,3 +224,62 @@ a.node:hover { transform: translateY(-2px); }
 @media (prefers-reduced-motion: reduce) {
   .scale .beam, .scale .pan, .thermo .mercury, .balloon .rider { transition: none; }
 }
+
+/* Big multiplication */
+.area { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+.area .hundreds { fill: var(--blue); }
+.area .tens { fill: var(--orange); }
+.area .ones { fill: var(--muted); }
+.area .unit { stroke: var(--card); stroke-width: 0.4; opacity: 0.6; }
+.area .ten { stroke: var(--card); stroke-width: 1.6; }
+.area text { font-size: 10px; text-anchor: middle; dominant-baseline: middle; }
+.area .side { fill: var(--muted); }
+.area .piece { fill: #fff; font-weight: 700; font-size: 12px; paint-order: stroke; stroke: rgba(0, 0, 0, 0.35); stroke-width: 2px; }
+.column-math { margin: 0.75rem auto; font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; border-collapse: collapse; }
+.column-math td { padding: 0 0.4rem; }
+.column-math .num { text-align: right; min-width: 5ch; }
+.column-math .note { font-size: 1rem; font-weight: 400; color: var(--muted); text-align: left; }
+.column-math tr.under td.num, .column-math tr.total td.num { border-bottom: 2px solid var(--ink); }
+.column-math tr.total td.num { border-bottom: none; border-top: 2px solid var(--ink); }
+
+/* Coordinate plane */
+.plane { display: block; width: 100%; max-width: 24rem; margin: 0 auto; }
+.plane.tappable { cursor: pointer; touch-action: manipulation; }
+.plane .grid-line { stroke: var(--line); stroke-width: 1; }
+.plane .axis { stroke: var(--ink); stroke-width: 2; }
+.plane text { fill: var(--muted); font-size: 9px; text-anchor: middle; dominant-baseline: middle; }
+.plane .dot-mark { fill: var(--blue); stroke: var(--card); stroke-width: 2; }
+.plane .dot-mark.second { fill: var(--orange); }
+.plane .star { fill: var(--orange); stroke: var(--ink); stroke-width: 1; }
+.plane .walk { fill: none; stroke: var(--orange); stroke-width: 2.5; stroke-dasharray: 5 4; }
+.plane .rule-line { stroke: var(--blue); stroke-width: 3; opacity: 0.7; }
+
+/* Fractions of fractions */
+.plate.faded { opacity: 0.35; }
+.brownie-pan { display: block; width: 100%; max-width: 18rem; margin: 0 auto; }
+.brownie-pan rect { fill: var(--empty); stroke: var(--ink); stroke-width: 1.5; }
+.brownie-pan rect.first { fill: var(--blue); }
+.brownie-pan rect.both { fill: var(--orange); }
+.brownie-pan .mark { fill: #fff; }
+
+/* Percent */
+.scale-labels { display: flex; justify-content: space-between; font-size: 0.9rem; color: var(--muted); text-align: center; line-height: 1.3; }
+
+/* Chance */
+.spinner { display: block; width: 100%; max-width: 14rem; margin: 0 auto; }
+.spinner .wedge { fill: var(--orange); stroke: var(--card); stroke-width: 2; }
+.spinner .wedge.blue-part { fill: var(--blue); }
+.spinner .arrow { fill: var(--ink); transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.bag { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; align-content: center; min-height: 5rem; max-width: 12rem; margin: 0.5rem auto; padding: 0.75rem; border: 2px solid var(--line); border-radius: 1rem 1rem 2.5rem 2.5rem; }
+.dice-table { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; max-width: 20rem; margin: 0.75rem auto; text-align: center; font-size: 0.95rem; }
+.dice-table b { color: var(--muted); }
+.dice-table span { background: var(--empty); border-radius: 0.3rem; padding: 0.2rem 0; }
+.dice-table span.hit { background: var(--blue); color: #fff; font-weight: 700; }
+.histogram { display: grid; grid-template-columns: repeat(11, 1fr); gap: 3px; align-items: end; height: 9rem; max-width: 24rem; margin: 0.5rem auto; text-align: center; font-size: 0.8rem; }
+.histogram[hidden] { display: none; }
+.histogram div { display: flex; flex-direction: column; justify-content: flex-end; height: 100%; }
+.histogram i { display: block; background: var(--blue); border-radius: 0.25rem 0.25rem 0 0; min-height: 1px; }
+.histogram .count { color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .spinner .arrow { transition: none; } }
+/* Bars of 20 pieces: a thicker line every 2 pieces marks each 10%. */
+.tenths .bar i:nth-child(odd):not(:first-child) { border-left-width: 4px; }

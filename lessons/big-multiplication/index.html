@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Big multiplication</title>
+  <link rel="stylesheet" href="../../shared/style.css">
+</head>
+<body>
+  <main>
+    <nav class="top"><a href="../../index.html">← All lessons</a></nav>
+    <h1>Big multiplication</h1>
+    <p>A sticker sheet has 23 rows with 14 stickers in each. That is far too many to count one by one. Can you find the total using things you already know?</p>
+
+    <section class="card">
+      <h2>1. Split by tens and ones</h2>
+      <p>23 is 20 and 3. 14 is 10 and 4. Cut the rectangle at the tens and you get four easy pieces.</p>
+      <div id="split-area"></div>
+      <div class="controls" id="split-controls"></div>
+      <p class="big" id="split-equation" aria-live="polite"></p>
+      <p><strong>Try this:</strong> which piece is always the biggest? Which is the smallest?</p>
+    </section>
+
+    <section class="card">
+      <h2>2. About how many?</h2>
+      <p class="big" id="guess-question"></p>
+      <p>Don't work it out exactly. Which is closest? Guess first!</p>
+      <div class="controls" id="guess-choices"></div>
+      <div id="guess-area"></div>
+      <p class="feedback" id="guess-feedback" aria-live="polite"></p>
+      <div class="controls"><button type="button" id="guess-next">Try another</button></div>
+    </section>
+
+    <section class="card">
+      <h2>3. Where the written method comes from</h2>
+      <p>The written method adds up the rectangle in two strips: the <span class="orange">ones row</span> and the <span class="blue">tens row</span>.</p>
+      <div id="column-area"></div>
+      <div class="controls" id="column-controls"></div>
+      <table class="column-math" id="column-math" aria-live="polite"></table>
+      <p><strong>Wonder:</strong> why does the second line always end in 0?</p>
+    </section>
+
+    <section class="card">
+      <h2>4. Challenge: same area, different sides</h2>
+      <p>Pick a number of stickers. Find every rectangle with exactly that many, using sides from 11 to 30. A turned rectangle counts as the same one.</p>
+      <div class="controls" id="find-targets"></div>
+      <div id="find-area"></div>
+      <div class="controls" id="find-controls"></div>
+      <p class="big" id="find-now"></p>
+      <div class="controls"><button type="button" id="find-check">Check my rectangle</button></div>
+      <p class="feedback" id="find-feedback" aria-live="polite"></p>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>Go deeper (older kids and grown-ups)</summary>
+        <p><strong>The area model:</strong> <em>23 × 14 = (20 + 3) × (10 + 4) = 200 + 80 + 30 + 12</em>. This is the distributive property used twice, the same idea as <em>(x + 3)(x + 4)</em> in Rectangles with a mystery side.</p>
+        <p><strong>Partial products:</strong> the two lines of the written method, 92 and 230, are called <em>partial products</em>. The "carrying" in each line is the place-value trading from Tens &amp; ones.</p>
+        <p><strong>Estimating:</strong> rounding first (20 × 10 = 200 or 20 × 15 = 300) tells you roughly what to expect, so you notice if an answer is far off.</p>
+        <p><strong>Puzzle:</strong> 25 × 25 = 625 and 24 × 26 = 624. Try 30 × 30 and 29 × 31. What do you notice? Why?</p>
+      </details>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>Tips for the helper</summary>
+        <p>Draw the rectangle on squared paper and cut it into the four pieces. Let your learner do the four small multiplications in their head before seeing the written method. Many people learn the written steps without knowing why the second line is shifted over. The strips answer that.</p>
+      </details>
+    </section>
+
+    <nav class="card" id="lesson-nav" aria-label="Connected lessons"></nav>
+  </main>
+
+  <script src="../../shared/lessons.js"></script>
+  <script src="../../shared/ui.js"></script>
+  <script>
+    lessonNav("big-multiplication");
+
+    const NS = "http://www.w3.org/2000/svg";
+    function svgEl(name, attrs = {}) {
+      const el = document.createElementNS(NS, name);
+      for (const [key, value] of Object.entries(attrs)) el.setAttribute(key, value);
+      return el;
+    }
+    // [tens, ones] of a number, leaving out a zero part: 23 → [20, 3], 20 → [20].
+    const parts = (n) => [n - (n % 10), n % 10].filter(Boolean);
+
+    /*
+     * Draws an a-wide, b-tall rectangle of tiles, cut at the tens.
+     * mode "boxes" colors the four pieces; mode "strips" colors the tens row and the ones row.
+     */
+    function drawArea(host, a, b, mode = "boxes") {
+      const U = 8, LEFT = 28, TOP = 22;
+      // A fixed scale, so a bigger rectangle really looks bigger.
+      const svg = svgEl("svg", { viewBox: `0 0 ${LEFT + a * U + 4} ${TOP + b * U + 4}`, width: (LEFT + a * U + 4) * 1.5, class: "area", role: "img" });
+      const label = (text, x, y, cls = "side") => {
+        const t = svgEl("text", { x, y, class: cls });
+        t.textContent = text;
+        svg.append(t);
+      };
+      let y = TOP;
+      for (const rowPart of parts(b)) {
+        label(rowPart, LEFT / 2, y + (rowPart * U) / 2);
+        let x = LEFT;
+        for (const colPart of parts(a)) {
+          const big = (n) => n >= 10;
+          const kind = mode === "strips" ? (big(rowPart) ? "hundreds" : "tens")
+            : big(rowPart) && big(colPart) ? "hundreds" : big(rowPart) || big(colPart) ? "tens" : "ones";
+          svg.append(svgEl("rect", { class: kind, x, y, width: colPart * U, height: rowPart * U }));
+          if (mode === "boxes" && colPart >= 3 && rowPart >= 2) {
+            label(rowPart * colPart, x + (colPart * U) / 2, y + (rowPart * U) / 2, "piece");
+          }
+          x += colPart * U;
+        }
+        y += rowPart * U;
+      }
+      let x = LEFT;
+      for (const colPart of parts(a)) { label(colPart, x + (colPart * U) / 2, TOP / 2); x += colPart * U; }
+      // Thin lines for single tiles, thicker ones every ten.
+      for (let i = 1; i < a; i++) svg.append(svgEl("line", { class: i % 10 ? "unit" : "ten", x1: LEFT + i * U, y1: TOP, x2: LEFT + i * U, y2: TOP + b * U }));
+      for (let i = 1; i < b; i++) svg.append(svgEl("line", { class: i % 10 ? "unit" : "ten", x1: LEFT, y1: TOP + i * U, x2: LEFT + a * U, y2: TOP + i * U }));
+      svg.setAttribute("aria-label", `A rectangle ${a} tiles wide and ${b} tiles tall, cut at the tens`);
+      host.replaceChildren(svg);
+    }
+    // Colors for one piece's product, matching drawArea's "boxes" mode.
+    const pieceClass = (p, q) => (p >= 10 && q >= 10 ? "blue" : p >= 10 || q >= 10 ? "orange" : "");
+
+    // Two steppers for the sides, from 11 to 30.
+    function sides(host, a, b, onChange) {
+      const value = { a, b };
+      const aStepper = createStepper(host, (step) => { value.a += step; show(); });
+      const bStepper = createStepper(host, (step) => { value.b += step; show(); });
+      function show() {
+        aStepper.show(`${value.a} wide`, value.a, 11, 30);
+        bStepper.show(`${value.b} tall`, value.b, 11, 30);
+        onChange(value.a, value.b);
+      }
+      show();
+      return value;
+    }
+
+    // 1. Split by tens and ones
+    sides($("split-controls"), 23, 14, (a, b) => {
+      drawArea($("split-area"), a, b);
+      const pieces = [];
+      for (const q of parts(b)) for (const p of parts(a)) pieces.push([p, q]);
+      const wrap = (text, p, q) => `<span class="nowrap ${pieceClass(p, q)}">${text}</span>`;
+      $("split-equation").innerHTML = `${a} × ${b}<br>= ${pieces.map(([p, q]) => wrap(`${p} × ${q}`, p, q)).join(" + ")}<br>`
+        + `= ${pieces.map(([p, q]) => wrap(p * q, p, q)).join(" + ")}<br>= ${a * b}`;
+    });
+
+    // 2. About how many?
+    const estimates = [[19, 21], [48, 11], [31, 29], [12, 52]];
+    let estimateIndex = 0;
+    function showEstimate() {
+      const [a, b] = estimates[estimateIndex];
+      const round = (n) => Math.round(n / 10) * 10;
+      const near = round(a) * round(b);
+      $("guess-question").textContent = `${a} × ${b}`;
+      $("guess-area").replaceChildren();
+      say("guess-feedback", "");
+      createChoices($("guess-choices"), [near / 10, near, near * 10].map((n) => ({ label: `about ${n}`, value: n })), (guess) => {
+        drawArea($("guess-area"), a, b);
+        const story = `Round to ${round(a)} × ${round(b)} = ${near}. The exact answer is ${a * b}.`;
+        say("guess-feedback", guess === near ? `Yes! ${story}` : `Look at the size of the rectangle. ${story}`, guess === near);
+      });
+    }
+    $("guess-next").addEventListener("click", () => { estimateIndex = (estimateIndex + 1) % estimates.length; showEstimate(); });
+    showEstimate();
+
+    // 3. The written method, one line per strip.
+    sides($("column-controls"), 23, 14, (a, b) => {
+      drawArea($("column-area"), a, b, "strips");
+      const ones = b % 10, tens = b - ones;
+      const row = (n, note = "", cls = "") => `<tr class="${cls}"><td class="num">${n}</td><td class="note">${note}</td></tr>`;
+      $("column-math").innerHTML = row(a) + row(`× ${b}`, "", "under")
+        + (ones ? row(a * ones, `${a} × ${ones}`, "orange") : "")
+        + (tens ? row(a * tens, `${a} × ${tens}`, "blue") : "")
+        + row(a * b, "add them", "total");
+    });
+
+    // 4. Same area, different sides
+    let target = 240;
+    const found = {}; // target -> set of shorter sides found
+    const waysFor = (n) => Array.from({ length: 20 }, (_, i) => i + 11).filter((p) => n % p === 0 && p <= n / p && n / p <= 30);
+    const find = sides($("find-controls"), 12, 12, (a, b) => {
+      drawArea($("find-area"), a, b);
+      $("find-now").textContent = `${a} × ${b} = ${a * b}`;
+      say("find-feedback", "");
+    });
+    function progress() {
+      const have = [...(found[target] || [])].sort((p, q) => p - q);
+      const total = waysFor(target).length;
+      const head = have.length === total ? `You found all of them for ${target}!` : `Found ${have.length} of ${total} for ${target}.`;
+      return `${head} ${have.map((p) => `${p} × ${target / p}`).join(", ")}`;
+    }
+    $("find-check").addEventListener("click", () => {
+      const area = find.a * find.b;
+      if (area !== target) {
+        return say("find-feedback", `That makes ${area}. You need ${area < target ? target - area + " more" : area - target + " fewer"}.`);
+      }
+      const set = (found[target] ||= new Set());
+      const side = Math.min(find.a, find.b);
+      const repeat = set.has(side);
+      set.add(side);
+      say("find-feedback", repeat ? `You already have that one. ${progress()}` : progress(), true);
+    });
+    createChoices($("find-targets"), [240, 300, 360], (n) => { target = n; say("find-feedback", progress()); }, target);
+    say("find-feedback", progress());
+  </script>
+</body>
+</html>
